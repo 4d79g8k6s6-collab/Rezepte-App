@@ -42,7 +42,7 @@ input,textarea{width:100%;min-height:48px;border:2px solid var(--line);border-ra
 #dIng{list-style:none;padding:0;margin:12px 0}#dIng label{display:flex;gap:12px;align-items:center;min-height:46px;border-bottom:1px solid var(--line)}#dIng .da{color:var(--mute)}#dIng small{margin-inline-start:8px;font-size:14px;white-space:nowrap}#dIng b{flex:none;width:92px;text-align:end}
 input[type=checkbox]{flex:none;width:24px;height:24px;min-height:0;accent-color:var(--red);margin:0}
 #dSteps{padding-inline-start:28px;font-size:18px}#dSteps li{margin-bottom:14px;padding-inline-start:6px}#dSteps li::marker{font-weight:800;color:var(--red)}
-.tm{display:block;width:fit-content;max-width:100%;margin-top:8px;border:2px solid #111;border-radius:14px;background:var(--gold);color:#111;padding:5px 12px;font:600 15px/1.35 var(--mono);letter-spacing:-.02em}.tm.o{background:var(--holz)}.tmh{display:block;margin-top:4px;font-size:15px;color:var(--mute)}
+.tm{display:block;width:fit-content;max-width:100%;margin-top:8px;border:2px solid #111;border-radius:14px;background:var(--gold);color:#111;padding:5px 12px;font:600 15px/1.35 var(--mono);letter-spacing:-.02em}.tm.o{background:var(--holz)}.am{display:block;margin-top:5px;padding-inline-start:10px;border-inline-start:3px solid var(--gold);font-size:16px;font-weight:600;line-height:1.4}.tmh{display:block;margin-top:4px;font-size:15px;color:var(--mute)}
 .tmn{background:var(--soft);border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin:14px 0 0;font-size:15px}.seg{display:flex;margin-top:12px;border:2px solid #111;border-radius:99px;overflow:hidden;background:var(--holz)}.seg button{flex:1;border:0;border-radius:0;background:none}.seg button[aria-pressed=true]{background:var(--gold)}.seg button+button{border-inline-start:2px solid #111}
 mark{background:var(--gold);color:#111;border-radius:6px;padding:1px 5px;font-weight:600;-webkit-box-decoration-break:clone;box-decoration-break:clone}.chk{border:2px solid #111;border-radius:99px;background:var(--holz);color:#111;padding:1px 8px}#gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:18px}#gal button{flex:none;padding:0;width:min(82%,420px);aspect-ratio:4/3;border-radius:18px;overflow:hidden;scroll-snap-align:start;background:var(--holz)}#gal button:only-child{width:100%;max-width:560px}#gal img{width:100%;height:100%;object-fit:cover;display:block}.cols{display:grid;gap:28px}@media(min-width:760px){.cols{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
 .hero{display:flex;gap:18px;align-items:center}.hero svg{width:clamp(96px,26vw,170px);flex:none}
@@ -278,6 +278,31 @@ function herd(st){const o=[];for(let l of st.split('\n').filter(Boolean)){
 const isTm=r=>TMX.test(r.st);
 /* was gerade angezeigt wird: Text, Einstellungen vorschlagen?, automatisch übertragen? */
 const version=(r,tm)=>r.pu?{st:r.st}:tm?(r.tms?{st:r.tms}:isTm(r)?{st:r.st}:{st:r.st,sug:true}):isTm(r)?{st:herd(r.st),auto:true}:{st:r.st};
+
+/* ---------- Mengen in den Schritten: je Zutat einmal, dort wo sie zuerst vorkommt ---------- */
+const mk=w=>{let k=norm(w).replace(/[^a-z]/g,'').replace(/^aepfel/,'apfel').replace(/^(eier|eiern|eigelb\w*|eiweiss\w*|eischnee)$/,'ei');if(k!='ei'&&!/(is|us|ss|as)$/.test(k))k=k.replace(/(eln|ern|en|er|n|e|s)$/,m=>m=='eln'?'el':m=='ern'||m=='er'?'er':'');return({moehr:'karott',champignon:'pilz',lauchzwiebel:'fruehlingszwiebel'})[k]||k};
+const PST=/^(nudel|spaghett|pasta|penn|tagliatell|makkaron|fusill|rigaton|farfall|spirell|bandnudel)/,TAILW=/^(wuerfel|wuerfeln|zweig|zweige|zehe|zehen|scheibe|scheiben|stueck|stuecke|stuecken|streifen|ringe|spalten|blaett|blaetter|fleisch|filet|filets)?$/;
+const NOTHERB=/petersilie|basilikum|schnittlauch|dill|koriander|minze|rosmarin|thymian|kräuter|zitron|limette|orange|apfel|äpfel|birne|banane|beere|kirsche|traube|pfirsich|ananas|mango|ingwer|mark\b|ketchup|pulver|brühe|saft\b|passiert|getrocknet|senf|essig/i;
+function amounts(r,text,f){
+  const I=r.ing.split('\n').filter(Boolean).map(l=>{const p=parseIng(l),n=p.n.replace(/\s*[,(].*$/,'').trim();return{p,n,keys:(n||p.n).split(/\s+/).filter(w=>/^[A-ZÄÖÜ]/.test(w)&&!/^(Stange|Kopf|Handvoll|Stück|Stücke|Schuss)$/.test(w)).map(mk).filter(k=>k.length>1)}}),used=new Set();
+  return text.split('\n').filter(Boolean).map(l=>{
+    const W=l.split(/[\s\/–-]+/).filter(Boolean),out=[],low=l.toLowerCase(),before=used.size;let veg=false,seenVeg=false;const isVeg=i=>food(I[i].n)?.[2]=='Obst und Gemüse'&&!NOTHERB.test(I[i].n);
+    const take=(i,inline)=>{if(used.has(i))return;used.add(i);const x=I[i];if(x.p.a==null||inline&&f==1)return;out.push(qty(x.p.a*f,x.p.u)+' '+x.n)};
+    if(!before&&/\b(alle|alles|sämtliche)\b/.test(low.split(/[.:]\s/)[0])&&!I.some(x=>x.keys.some(q=>q.length>2&&norm(low.split(/[.:]\s/)[0]).includes(q))))I.forEach((x,i)=>take(i,false));
+    W.forEach((w0,j)=>{const w=w0.replace(/^[(„"]+|[)“",.;:!?]+$/g,'');if(!/^[A-ZÄÖÜ]/.test(w)||w.length<2||/^(ohne|kein\w*|statt)$/i.test(W[j-1]||''))return;const k=mk(w);if(k.length<2)return;
+      let c=I.map((x,i)=>i).filter(i=>I[i].keys.includes(k));
+      if(!c.length)c=I.map((x,i)=>i).filter(i=>I[i].keys.some(q=>q!='ei'&&k!='ei'&&(k.length>3||k=='oel')&&q.endsWith(k)||k.length>3&&q.startsWith(k)&&/^(n|en|e|s)?(zeh|scheib|stueck|wuerfel|zweig|blatt|blaett|filet|brust|keul)(e|en|er)?$/.test(q.slice(k.length))||q.length>3&&k.startsWith(q)&&TAILW.test(norm(w).replace(/[^a-z]/g,'').slice(q.length).replace(/^(n|en|e|s)(?=[a-z])/,''))||(q.length>4||q=='oel')&&k.endsWith(q)||PST.test(q)&&PST.test(k)));
+      if(!c.length&&k=='fleisch')c=I.map((x,i)=>i).filter(i=>/fleisch|rind|schwein|hähnchen|gulasch/i.test(I[i].n));
+      if(!c.length&&k=='gemues'){veg=true;return}
+      if(c.some(isVeg))seenVeg=true;
+      /* steht die Menge schon im Satz? */
+      let inl=false;for(let q=j-1,n=0;q>=0&&n<3;q--,n++){if(/\d|[½¼¾]/.test(W[q])||isQ(W[q])&&/^(ein|zwei|drei|vier|halb)/i.test(W[q])&&(q==j-1||cl(W[q+1]) in UNIT)){inl=!/^(sek|min|stufe|grad|°)/i.test(W[q+1]||'')&&!/stufe/i.test(W[q-1]||'');break}if(!(cl(W[q]) in UNIT)&&!/^[a-zäöü]+(e|er|es|en)$/.test(W[q])||/[,.;:]$/.test(W[q]))break}
+      c.forEach(i=>take(i,inl))});
+    /* „Gemüse“ allein meint alle Gemüsesorten; stehen sie einzeln da, gelten nur diese */
+    if(veg&&!seenVeg)I.forEach((x,i)=>isVeg(i)&&take(i,false));
+    if(/\b(alle|die)\s+(restlichen|übrigen|anderen)\s+zutaten|alles andere|\balle\s+zutaten/.test(low))I.forEach((x,i)=>take(i,false));
+    return out})}
+const amLine=(a,l)=>a.length?(/hälfte|drittel|\bteil\b|restlich|übrig|nach und nach/i.test(l)&&!/restlichen zutaten|übrigen zutaten/i.test(l)?'insgesamt ':'')+a.join(' · '):'';
 
 /* ---------- Eingefügter Text: Zeilen und Aufzählungen bleiben, wie sie sind ---------- */
 const BUL=/^[\s•●▪◦‣·∙○■□☐☑✓✔➤►*–—-]+(?=\S)/;
@@ -607,7 +632,8 @@ function detail(){
   const f=por/(+r.po||4);$('dT').textContent=r.t;$('dM').textContent=[r.mi?r.mi+' Minuten':'',r.tg.join(', ')].filter(Boolean).join(' · ');$('dP').innerHTML=plate(r);gallery(r);$('pn').textContent=r.pu?por+'× Menge':por+(por==1?' Portion':' Portionen');
   if(offFor!=r.id+r.ing){offFor=r.id+r.ing;off.clear();r.ing.split('\n').filter(Boolean).forEach((l,i)=>off.add(i))}buyText(r);
   $('dIng').innerHTML=r.ing.split('\n').filter(Boolean).map((l,i)=>{const p=parseIng(l),da=always(p.n);return`<li><label class="${da?'da':''}"><input type="checkbox" data-i="${i}" ${off.has(i)?'':'checked'}><b>${esc(qty(p.a==null?null:p.a*f,p.u))}</b><span>${esc(p.n)}${da?'<small>immer da</small>':''}${noQty(l)&&!da?'<small class="chk">Menge fehlt</small>':''}</span></label></li>`}).join('');
-  $('dSteps').innerHTML=V.st.split('\n').filter(Boolean).map(s=>{const m=s.match(/^(.*?):\s*((?:ca\. )?[\d½–]+ (?:Sek|Min)\. \/ [^:]*?Stufe [\d½–]+)(?:\.\s*(.+))?\.?$/);if(!V.auto&&gap(s))return`<li>${esc(s)}<span class="tm o">Angabe unvollständig: im Buch nachsehen</span></li>`;return m?`<li>${esc(m[1])}<span class="tm">${esc(m[2])}</span>${m[3]?`<span class="tmh">${esc(m[3])}</span>`:''}</li>`:`<li>${rich(s)}${V.sug?tm31(s,r.ing,por/(+r.po||4)).map(x=>`<span class="tm${x.o?' o':''}">${esc(x.s)}</span>${x.h?`<span class="tmh">${esc(x.h)}</span>`:''}`).join(''):''}</li>`}).join('')||'<p class="m">Noch keine Schritte eingetragen.</p>'
+  const AM=amounts(r,V.st,f);
+  $('dSteps').innerHTML=V.st.split('\n').filter(Boolean).map((s,ix)=>{const al=amLine(AM[ix],s),am=al?`<span class="am">${esc(al)}</span>`:'';const m=s.match(/^(.*?):\s*((?:ca\. )?[\d½–]+ (?:Sek|Min)\. \/ [^:]*?Stufe [\d½–]+)(?:\.\s*(.+))?\.?$/);if(!V.auto&&gap(s))return`<li>${esc(s)}${am}<span class="tm o">Angabe unvollständig: im Buch nachsehen</span></li>`;return m?`<li>${esc(m[1])}${am}<span class="tm">${esc(m[2])}</span>${m[3]?`<span class="tmh">${esc(m[3])}</span>`:''}</li>`:`<li>${rich(s)}${am}${V.sug?tm31(s,r.ing,por/(+r.po||4)).map(x=>`<span class="tm${x.o?' o':''}">${esc(x.s)}</span>${x.h?`<span class="tmh">${esc(x.h)}</span>`:''}`).join(''):''}</li>`}).join('')||'<p class="m">Noch keine Schritte eingetragen.</p>'
 }
 function addShop(list){
   const open=items().filter(s=>!s.done).map(s=>({...s})),ch=new Map();
@@ -820,7 +846,7 @@ $('toShop').onclick=()=>{const r=get(cur);if(!r)return;const f=por/(+r.po||4),n=
 $('tmB').onclick=e=>{const b=e.target.closest('[data-tm]');if(!b)return;tmOn=b.dataset.tm=='1';const r=get(cur);if(r&&!isTm(r)){tmPref=tmOn;try{localStorage.setItem('rz-tm',tmOn?'1':'0')}catch{}}detail()};
 $('dEdit').onclick=()=>{const r=get(cur);if(!r)return;fill({editId:r.id,f:{t:r.t,po:r.po,mi2:r.mi||'',tg:r.tg.join(', '),ing:r.ing,st:r.st,tms:r.tms||''}});go('neu')};
 $('dDel').onclick=()=>{const r=get(cur);if(!r)return;go('rezepte');del(r.id);toast('„'+r.t+'“ gelöscht.',()=>put(r))};
-$('dCopy').onclick=()=>{const r=get(cur);if(!r)return;const V=version(r,tmOn);copy(`${r.t} (${r.pu?'einfache Menge':r.po+' Portionen'})\n\nZutaten\n${r.ing}\n\nZubereitung${tmOn&&!r.pu?' (Thermomix TM31)':''}\n${V.sug?V.st.split('\n').map(l=>[l,...tm31(l,r.ing,por/(+r.po||4)).map(x=>'→ '+tmLine(x))].join('\n')).join('\n'):V.st}`,'Rezept kopiert.')};
+$('dCopy').onclick=()=>{const r=get(cur);if(!r)return;const V=version(r,tmOn),fq=por/(+r.po||4),A=amounts(r,V.st,fq);V.st=V.st.split('\n').filter(Boolean).map((l,i)=>l+(A[i].length?' ['+amLine(A[i],l)+']':'')).join('\n');copy(`${r.t} (${r.pu?por+'× Menge':por+' Portionen'})\n\nZutaten\n${r.ing.split('\n').filter(Boolean).map(l=>{const p=parseIng(l);return p.a==null?l:qty(p.a*fq,p.u)+' '+p.n}).join('\n')}\n\nZubereitung${tmOn&&!r.pu?' (Thermomix TM31)':''}\n${V.sug?V.st.split('\n').map(l=>[l,...tm31(l,r.ing,por/(+r.po||4)).map(x=>'→ '+tmLine(x))].join('\n')).join('\n'):V.st}`,'Rezept kopiert.')};
 $('sf').onsubmit=e=>{e.preventDefault();addShop(splitIng($('sa').value).map(parseIng));$('sa').value=''};
 $('shop').onchange=e=>{const o=get(e.target.dataset.s);if(o)put({...o,done:e.target.checked})};
 $('sClr').onclick=()=>{const d=items().filter(s=>s.done);if(d.length){del(...d.map(s=>s.id));toast('Erledigte entfernt.',()=>put(...d))}else toast('Noch nichts abgehakt.')};
