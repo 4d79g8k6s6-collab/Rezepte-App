@@ -13,7 +13,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'IBM Plex Sans
 h1,h2,h3{font-family:var(--mono);line-height:1.05;margin:0;overflow-wrap:break-word;hyphens:auto;font-weight:600;letter-spacing:-.04em}h1{font-size:clamp(34px,10.5vw,68px);letter-spacing:-.07em;line-height:.95}h2{font-size:23px}#dT{font-size:clamp(28px,8.4vw,60px)}.card h2{font-size:20px}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:2px solid #111;border-radius:99px;background:var(--holz);color:#111;padding:6px 16px;font:500 14px/1.2 var(--mono);letter-spacing:.02em;text-transform:uppercase}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
-button.p{background:var(--gold);color:#111}
+button.p{background:var(--gold);color:#111}button:disabled{opacity:.45;cursor:default}
 .top{color:#111;--ink:#111;--bg:#fff;--line:#111;--red:#111;--mute:#3d2f0a}
 input,textarea{width:100%;min-height:48px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:10px 14px}.top input{border-radius:99px;padding-inline:18px}textarea{display:block;resize:vertical;line-height:1.5}
 .w{max-width:960px;margin:auto;padding:22px 18px}.top{background:var(--top)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}.m{color:var(--mute);margin:0}
@@ -51,7 +51,7 @@ mark{background:var(--gold);color:#111;border-radius:6px;padding:1px 5px;font-we
 <div class="top"><div class="w"><button data-go="rezepte">Zurück</button><div class="hero" style="margin-top:14px"><div class="grow"><h1 id="dT"></h1><p id="dM" style="margin:8px 0 0"></p></div><div id="dP"></div></div></div></div>
 <div class="w" id="gal" style="padding-bottom:0" hidden></div>
 <div class="w cols"><section><div class="row"><h2 class="grow">Zutaten</h2><button id="pm" aria-label="Weniger Portionen">−</button><b id="pn"></b><button id="pp" aria-label="Mehr Portionen">+</button></div>
-<ul id="dIng"></ul><button class="p" id="toShop" style="width:100%">Auf den Einkaufszettel</button><p class="m" style="margin:8px 0 10px">Was ihr immer da habt, ist schon abgewählt. Zum Kaufen einfach anhaken.</p><button data-da>Immer da: ändern</button></section>
+<ul id="dIng"></ul><button class="p" id="toShop" style="width:100%">Auf den Einkaufszettel</button><p class="m" style="margin:8px 0 10px">Hake an, was du einkaufen musst. „Alle auswählen“ lässt weg, was ihr immer da habt.</p><button id="selAll">Alle auswählen</button> <button data-da>Immer da: ändern</button></section>
 <section><div class="row"><h2 class="grow">Zubereitung</h2><button id="tmB" aria-pressed="false">Thermomix TM31</button></div><p class="tmn" id="tmN" hidden></p><ol id="dSteps"></ol><div class="tell" style="margin-top:26px"><h2>Nachgekocht?</h2><p>Halte fest, wie es geworden ist. Das Titelbild siehst du auch in der Liste.</p><button class="p" id="pAdd">Foto vom Essen hinzufügen</button><input type="file" id="pf" accept="image/*" multiple hidden></div><div class="row"><button id="dEdit">Bearbeiten</button><button id="dCopy">Als Text kopieren</button><button id="dDel">Löschen</button></div></section></div>
 </main>
 
@@ -97,7 +97,7 @@ nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:2px 
 <nav aria-label="Hauptmenü"><button data-go="rezepte">Rezepte</button><button class="mic" id="big" aria-label="Neues Rezept einsprechen"><svg><use href="#mi"/></svg></button><button data-go="einkauf">Einkauf <span id="sn"></span></button></nav>
 <style>dialog{width:min(440px,calc(100vw - 32px));border:2px solid #111;border-radius:22px;background:var(--bg);color:var(--ink);padding:20px;max-height:86vh;overflow:auto}dialog::backdrop{background:#000a}#mh ol{padding-inline-start:24px;margin:12px 0}#mh li{margin-bottom:8px}dialog button{width:100%;margin-top:10px}</style>
 <dialog id="pv" aria-label="Foto vom Essen"><img id="pvI" alt="" style="width:100%;border-radius:14px;display:block"><p class="m" id="pvD" style="margin-top:8px"></p><button class="p" id="pvC">Als Titelbild</button><button id="pvX">Schließen</button><button id="pvL">Foto löschen</button></dialog>
-<dialog id="dh" aria-labelledby="dhT"><h2 id="dhT">Immer da</h2><p>Diese Sachen kommen nicht automatisch auf den Einkaufszettel. Mit Komma trennen.</p><textarea id="dhI" rows="7" aria-label="Immer vorhandene Zutaten"></textarea><button class="p" id="dhK">Speichern</button><button id="dhX">Abbrechen</button></dialog>
+<dialog id="dh" aria-labelledby="dhT"><h2 id="dhT">Immer da</h2><p>Diese Sachen lässt „Alle auswählen“ weg. Mit Komma trennen.</p><textarea id="dhI" rows="7" aria-label="Immer vorhandene Zutaten"></textarea><button class="p" id="dhK">Speichern</button><button id="dhX">Abbrechen</button></dialog>
 <dialog id="mh" aria-labelledby="mhT"><h2 id="mhT"></h2><div id="mhB"></div><button class="p" id="mhK">Mit der Tastatur diktieren</button><button id="mhR">Nochmal versuchen</button><button id="mhX">Schließen</button><p class="m" id="mhC" style="margin-top:12px;font-size:14px"></p></dialog>
 <div id="toast" role="status" hidden><span id="tm"></span><button id="tu" hidden>Rückgängig</button></div>
 
@@ -571,7 +571,7 @@ const plain=x=>norm(x).replace(/^(prisen?|msp\.?|messerspitzen?|tl|el|teeloeffel
 /* Öl und Salz gelten auch für Olivenöl oder Meersalz; Zucker aber nicht für Gelierzucker */
 const always=n=>{const L=daT.split(/[,\n]+/).map(plain).filter(Boolean),P=n.split(/\s+(?:und|&)\s+|,\s*/i).map(plain).filter(Boolean);return P.length>0&&P.every(q=>L.some(d=>q==d||q.replace(/(en|n|e)$/,'')==d.replace(/(en|n|e)$/,'')||/^(oel|salz)$/.test(d)&&/^\S+$/.test(q)&&q.endsWith(d)))};
 let offFor='';
-const buyText=r=>{const n=r.ing.split('\n').filter(Boolean).length-off.size;$('toShop').textContent=n>0?n+(n==1?' Zutat':' Zutaten')+' auf den Einkaufszettel':'Nichts zu kaufen'};
+const buyText=r=>{const n=r.ing.split('\n').filter(Boolean).length-off.size;$('toShop').textContent=n>0?n+(n==1?' Zutat':' Zutaten')+' auf den Einkaufszettel':'Auf den Einkaufszettel';$('toShop').disabled=n<1;$('selAll').textContent=n>0?'Auswahl aufheben':'Alle auswählen'};
 const rich=s=>esc(s).replace(/^([^:.\/]{3,55}):(?=\s)/,'<b>$1:</b>').replace(/\d[\d½–,-]*\s*(?:Sek|Min)\.?\s*\/[^.,;:()]*?(?:Teigstufe|Stufe\s*[\d½]+(?:[–-][\d½]+)?)/g,'<mark>$&</mark>');
 function detail(){
   $('tmB').setAttribute('aria-pressed',tmOn);const r=get(cur);$('tmN').hidden=!tmOn||!r;
@@ -580,7 +580,7 @@ function detail(){
   if(r&&tmOn&&!r.pu){const g=tmFill(r.ing,por/(+r.po||4));$('tmN').innerHTML=(g>1800?`<b>Zu viel für einen Durchgang:</b> grob geschätzt ${(g/1000).toFixed(1).replace('.',',')} kg. In den TM31 passen beim Kochen etwa 1,8 Liter. Weniger Portionen wählen oder aufteilen.<br>`:'')+'Zerkleinern, Schlagen und Kneten nach TM31-Handbuch, der Rest sind Richtwerte. Heißes nur langsam hochdrehen und die Max-Markierung beachten.'}
   if(!r){$('dT').textContent=ready?'Rezept nicht gefunden':'Lädt …';$('dIng').innerHTML=$('dSteps').innerHTML=$('dM').textContent='';return}
   const f=por/(+r.po||4);$('dT').textContent=r.t;$('dM').textContent=[r.mi?r.mi+' Minuten':'',r.tg.join(', ')].filter(Boolean).join(' · ');$('dP').innerHTML=plate(r);gallery(r);$('pn').textContent=r.pu?por+'× Menge':por+(por==1?' Portion':' Portionen');
-  if(offFor!=r.id+r.ing){offFor=r.id+r.ing;off.clear();r.ing.split('\n').filter(Boolean).forEach((l,i)=>always(parseIng(l).n)&&off.add(i))}buyText(r);
+  if(offFor!=r.id+r.ing){offFor=r.id+r.ing;off.clear();r.ing.split('\n').filter(Boolean).forEach((l,i)=>off.add(i))}buyText(r);
   $('dIng').innerHTML=r.ing.split('\n').filter(Boolean).map((l,i)=>{const p=parseIng(l),da=always(p.n);return`<li><label class="${da?'da':''}"><input type="checkbox" data-i="${i}" ${off.has(i)?'':'checked'}><b>${esc(qty(p.a==null?null:p.a*f,p.u))}</b><span>${esc(p.n)}${da?'<small>immer da</small>':''}${noQty(l)&&!da?'<small class="chk">Menge fehlt</small>':''}</span></label></li>`}).join('');
   $('dSteps').innerHTML=r.st.split('\n').filter(Boolean).map(s=>{const m=s.match(/^(.*?):\s*((?:ca\. )?[\d½–]+ (?:Sek|Min)\. \/ [^:]*?Stufe [\d½–]+)(?:\.\s*(.+))?\.?$/);if(gap(s))return`<li>${esc(s)}<span class="tm o">Angabe unvollständig: im Buch nachsehen</span></li>`;return m?`<li>${esc(m[1])}<span class="tm">${esc(m[2])}</span>${m[3]?`<span class="tmh">${esc(m[3])}</span>`:''}</li>`:`<li>${rich(s)}${tmOn&&!r.pu?tm31(s,r.ing,por/(+r.po||4)).map(x=>`<span class="tm${x.o?' o':''}">${esc(x.s)}</span>${x.h?`<span class="tmh">${esc(x.h)}</span>`:''}`).join(''):''}</li>`}).join('')||'<p class="m">Noch keine Schritte eingetragen.</p>'
 }
@@ -789,7 +789,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('q').oninput=draw;$('goData').onclick=()=>go('daten');
 $('pm').onclick=()=>{por=Math.max(1,por-1);detail()};$('pp').onclick=()=>{por=Math.min(99,por+1);detail()};
 $('dIng').onchange=e=>{const i=+e.target.dataset.i;e.target.checked?off.delete(i):off.add(i);const r=get(cur);if(r)buyText(r)};
-$('toShop').onclick=()=>{const r=get(cur);if(!r)return;const f=por/(+r.po||4),n=addShop(r.ing.split('\n').filter(Boolean).filter((_,i)=>!off.has(i)).map(parseIng).map(p=>({...p,a:p.a==null?null:p.a*f})));toast(n?n+(n==1?' Zutat':' Zutaten')+' auf dem Einkaufszettel.':'Keine Zutat ausgewählt.')};
+$('selAll').onclick=()=>{const r=get(cur);if(!r)return;const L=r.ing.split('\n').filter(Boolean),none=off.size>=L.length;off.clear();L.forEach((l,i)=>(!none||always(parseIng(l).n))&&off.add(i));detail();if(none&&off.size>=L.length)toast('Davon habt ihr alles immer da.')};
+$('toShop').onclick=()=>{const r=get(cur);if(!r)return;const f=por/(+r.po||4),n=addShop(r.ing.split('\n').filter(Boolean).filter((_,i)=>!off.has(i)).map(parseIng).map(p=>({...p,a:p.a==null?null:p.a*f})));toast(n?n+(n==1?' Zutat':' Zutaten')+' auf dem Einkaufszettel.':'Keine Zutat ausgewählt.');if(n){offFor='';detail()}};
 $('tmB').onclick=()=>{tmOn=!tmOn;try{localStorage.setItem('rz-tm',tmOn?'1':'0')}catch{}detail()};
 $('dEdit').onclick=()=>{const r=get(cur);if(!r)return;fill({editId:r.id,f:{t:r.t,po:r.po,mi2:r.mi||'',tg:r.tg.join(', '),ing:r.ing,st:r.st}});go('neu')};
 $('dDel').onclick=()=>{const r=get(cur);if(!r)return;go('rezepte');del(r.id);toast('„'+r.t+'“ gelöscht.',()=>put(r))};
