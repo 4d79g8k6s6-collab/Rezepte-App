@@ -59,7 +59,7 @@ input[type=checkbox]{flex:none;width:24px;height:24px;min-height:0;accent-color:
 <div class="top"><div class="w"><h1 id="eT">Neues Rezept</h1></div></div>
 <form class="w" id="form" autocomplete="off">
 <div class="tell"><div class="row" style="flex-wrap:nowrap"><h2 class="grow">Am Stück erzählen</h2><button type="button" class="mic" data-mic="all" aria-label="Ganzes Rezept einsprechen"><svg><use href="#mi"/></svg></button></div>
-<p>Zum Beispiel: „Pfannkuchen für 4 Personen, <b>Zutaten</b> 250 Gramm Mehl, 3 Eier, <b>Zubereitung</b> alles verrühren, <b>neuer Schritt</b> in der Pfanne backen.“</p>
+<p>Erst der Name, dann die Zutaten mit Mengen, dann die Zubereitung. Am genauesten klappt es, wenn du <b>„Zutaten“</b>, <b>„Zubereitung“</b> und <b>„neuer Schritt“</b> dazusagst.</p>
 <textarea id="all" rows="4" aria-label="Erzähltes Rezept"></textarea><button type="button" class="p" id="split" style="margin-top:12px">In die Felder übernehmen</button></div>
 <div class="f"><div class="row"><label class="grow" for="t">Name</label><button type="button" class="mic" data-mic="t" aria-label="Name einsprechen"><svg><use href="#mi"/></svg></button></div><input id="t" required></div>
 <div class="three"><div class="f"><label for="po">Portionen</label><input id="po" type="number" inputmode="numeric" min="1" max="99"></div><div class="f"><label for="mi2">Minuten</label><input id="mi2" type="number" inputmode="numeric" min="0"></div><div class="f"><label for="tg">Stichworte, mit Komma getrennt</label><input id="tg" placeholder="schnell, vegetarisch"></div></div>
@@ -108,29 +108,65 @@ function parseIng(line){
   if(a!=null&&w.length>1&&cl(w[0]) in UNIT)u=UNIT[cl(w.shift())];
   return{a,u,n:w.join(' ').replace(/[.,;]+$/,'')}
 }
+const FILLER=/^(dazu|noch|außerdem|dann|danach|ich|wir|du|man|brauche|brauchen|braucht|brauchst|benötigt|nehme|nimm|kommen|kommt|sind|also|zwar|ähm?|sowie|und|komma|plus)$/i;
+const VAGE=/^(etwas|ca\.?|circa|bisschen|salz|pfeffer)$/i;
 function splitIng(text){
   const out=[];
-  for(const ln of text.split(/\n/)){let cur=[],name=false;const push=()=>{if(cur.length)out.push(cur.join(' ').replace(/[,;.]+$/,''));cur=[];name=false};
+  for(const ln of text.replace(/\bein(?:en)? (?:bisschen|wenig)\b/gi,'etwas').split(/\n/)){let cur=[],name=false;const push=()=>{if(name||cur.length>1)out.push(cur.join(' ').replace(/[,;.!:]+$/,''));cur=[];name=false};
     const ws=ln.trim().split(/\s+/).filter(Boolean);
-    ws.forEach((w,i)=>{const prev=cl(ws[i-1]||''),next=ws[i+1]||'';
-      if(/^(und|komma|sowie|dann)$/i.test(cl(w))){push();return}
-      if(name&&(isQ(w)&&!/^(type|typ|à|a|mit)$/.test(prev)&&!/^(%|prozent)/i.test(next)&&!/%$/.test(w)||/^(etwas|ca\.?|circa|salz|pfeffer)[,;.]?$/i.test(w)))push();
-      cur.push(w);if(!isQ(w)&&!(cl(w) in UNIT)&&!/^(etwas|ca\.?|circa)$/i.test(w))name=true;
-      if(/[,;]$/.test(w)&&name)push()});push()}
+    ws.forEach((w,i)=>{const c=cl(w),prev=cl(ws[i-1]||''),next=ws[i+1]||'';
+      if(FILLER.test(c)){if(name)push();return}
+      const big=/^[A-ZÄÖÜ]/.test(w)&&/^[A-ZÄÖÜ]/.test(ws[i-1]||'')&&food(w)&&food(prev)&&!/^(käse|pulver|öl|sahne)$/i.test(c)&&!(prev in UNIT);
+      if(name&&(big||isQ(w)&&!/^(type|typ|à|a|mit)$/.test(prev)&&!/^(%|prozent)/i.test(next)&&!/%$/.test(w)||VAGE.test(c)))push();
+      cur.push(w);if(!isQ(w)&&!(c in UNIT)&&!/^(etwas|ca\.?|circa)$/i.test(w))name=true;
+      if(/[,;.!]$/.test(w)&&name&&!/^(ca|gr|pck)\.$/i.test(w))push()});push()}
   return out.filter(Boolean).map(s=>s[0].toUpperCase()+s.slice(1))
 }
-const steps=s=>s.replace(/[,.]?\s*(?:neuer|nächster|neue|nächste)\s+(?:schritt|zeile)[,.:]?\s*/gi,'\n').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1)).join('\n');
+const steps=s=>s.replace(/[,.]?\s*(?:und\s+)?(?:neuer|nächster|neue|nächste)\s+(?:schritt|zeile)[,.:]?\s*/gi,'\n').replace(/[,.]?\s*\bschritt\s+(?:\d+|eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)\b[,.:]?\s*/gi,'\n')
+  .split('\n').flatMap(l=>{const o=[''];for(const w of l.trim().split(/\s+/)){const c=cl(w),last=o[o.length-1];
+      if(last&&(/[a-zäöüß)]{3}[.!]$/i.test(last)||/^(dann|danach|anschließend|zuletzt|abschließend)$/.test(c)&&last.split(' ').length>2&&!/(wenn|sobald|bis|falls)\b[^.]*$/i.test(last)))o.push(w);
+      else o[o.length-1]=(last+' '+w).trim()}
+    return o.map(x=>x.replace(/[\s,]+(?:und)?$/i,''))})
+  .map(x=>x.trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1)).join('\n');
+const VERB=/(rühr|misch|meng|koch|köch|back|brat|brät|schneid|würfeln$|würfelt$|hacken$|schäl|erhitz|knet|gieß|streu|würz|schlag|püri|dünst|röst|schmelz|servier|heiz|garen$|ruhen|ziehen|hinzu|geben$|gebt$|gib$|gibst$|legen$|füllen$|roll|reiben$|wasch|anricht|streich|marinier|stellen$|tun$|machen$|formen$|kneten$|verteil|trennen$|quirl|drück|stampf|kühl|heb)/;
+const isV=(w,p)=>{const c=cl(w);return VERB.test(c)&&(/^[a-zäöü]/.test(w)||/[.!:]$/.test(p||''))&&!/^(klein|fein|frisch|vor)?(an|ab|auf|ein|aus)?ge(?!b)/.test(c)&&!/(end(e|er|es|en)|te[rs]?)$/.test(c)&&!food(c)};
+const STARTS=/^(zuerst|zunächst|erstens|danach|anschließend)$/i;
+/* sucht, wo in den Zutaten die Zubereitung beginnt (Wortindex) */
+function cut(ws){
+  let v=ws.findIndex((w,i)=>isV(w,ws[i-1])),s=ws.findIndex((w,i)=>STARTS.test(cl(w))&&!isQ(ws[i+1]||'')||/^als$/i.test(w)&&/^erstes$/i.test(cl(ws[i+1]||'')));
+  if(s>=0&&(v<0||s<=v))return s;
+  if(v<0)return ws.length;
+  let q=-1;for(let i=0;i<v;i++)if((isQ(ws[i])||/^etwas$/i.test(ws[i]))&&!/^(min|stund|grad|°|sekund|mal|hälfte)/i.test(ws[i+1]||'')&&!(/^ein/i.test(ws[i])&&/^(schüssel|pfanne|topf|teig|teller|form|backblech|großen?|kleinen?)/i.test(ws[i+1]||'')))q=i;
+  let e=0;if(q>=0){e=q;while(e<v&&(isQ(ws[e])||cl(ws[e]) in UNIT||/^etwas$/i.test(ws[e])))e++;while(e<v&&!/^[A-ZÄÖÜ]/.test(ws[e]))e++;if(e<v)e++}
+  for(let i=v-1;i>=Math.max(e-1,0);i--)if(/[.!:]$/.test(ws[i])&&!/^ca\.$/.test(ws[i]))return i+1;
+  for(let i=v-1;i>=Math.max(e-1,0);i--)if(/,$/.test(ws[i]))return i+1;
+  let j=e;const seen=k=>ws.slice(0,k).some(x=>cl(x)==cl(ws[k])),und=k=>/^und$/i.test(ws[k]);while(j<v&&(und(j)||!seen(j))&&(und(j)||/^[A-ZÄÖÜ]/.test(ws[j])&&food(ws[j])))j++;
+  return j<v&&!/^und$/i.test(ws[j-1]||'')?j:e
+}
 function parseAll(s){
   s=s.replace(/\s+/g,' ').trim();const r={t:'',po:'',mi:'',ing:'',st:''};
-  let z=s.search(/\bzutaten\b/i),b=s.search(/\b(zubereitung|anleitung)\b/i);
-  let head=s.slice(0,z>=0?z:b>=0?b:s.length),ing=z>=0?s.slice(z,b>z?b:undefined):'',st=b>=0?s.slice(b,z>b?z:undefined):'';
-  const grab=(re,k)=>{const f=(_,n)=>{const v=val(n);if(v==null)return _;r[k]=v;return' '};head=head.replace(re,f);ing=ing.replace(re,f)};
-  grab(/(?:^|\s)für\s+(\S+)\s+(?:personen|person|portionen|leute)[,.]?/i,'po');
-  head=head.replace(/(?:dauert\s+)?(\d+)\s*(?:minuten|min)\b[,.]?/i,(_,n)=>{r.mi=+n;return' '});
-  r.t=head.replace(/^\s*(?:(?:das\s+)?rezept\s+(?:für|heißt)|name)\s*:?\s*/i,'').replace(/[\s,.:]+$/,'').replace(/\s+/g,' ').trim();
+  const mins=(n,u)=>{const x=val(n);return x==null?null:Math.round(x*(/^st/i.test(u)?60:1))};
+  s=s.replace(/(?:zubereitungszeit|arbeitszeit|kochzeit|dauer|dauert)\s*:?\s*(?:ist|sind|beträgt|ca\.?|circa|etwa|ungefähr)?\s*(\S+)\s+(minuten|minute|min|stunden|stunde)\b[,.]?/i,(_,n,u)=>{const m=mins(n,u);if(m==null)return _;r.mi=m;return' '});
+  s=s.replace(/(?:(?:das\s+)?(?:ist|reicht|ergibt)\s+)?(?:für\s+)?(?:ca\.?\s+|etwa\s+)?(\S+)\s+(?:personen|person|portionen|leute)\b([,.]?)/i,(_,n,p)=>{const v=val(n);if(v==null)return _;r.po=v;return p+' '});
+  s=s.replace(/\s+([,.])/g,'$1').replace(/\s+/g,' ').trim();
+  const MZ=/(?:\b(?:die|folgende|an|als)\s+)?\b(?:zutaten(?:liste)?|(?:du|man|ich|wir|ihr)\s+(?:brauchst|braucht|brauche|brauchen|benötigt|benötige|benötigen|nehme|nimmt|nehmen))\b(?:\s+(?:sind|dafür|dazu|wir|man|ich|du|folgendes))*[\s:,.]*/gi;
+  const MB=/(?:\b(?:die|zur|und)\s+)*\b(?:zubereitung|anleitung|zubereiten|vorgehensweise|so geht(?:'?s| es)|so wird(?:'?s| es) gemacht)\b(?:\s+(?:ist|geht so))*[\s:,.]*/gi;
+  let z=null,b=null,rest='',tail='';
+  for(const m of s.matchAll(MB)){b=m;break}
+  for(const m of s.matchAll(MZ)){if(b&&m.index>b.index&&/(^|\s)\d|gramm/i.test(s.slice(0,b.index)))break;
+    if(/(alle|allen|restlichen|übrigen|trockenen|flüssigen|diese|diesen|den|der|anderen)\s*$/i.test(s.slice(0,m.index))||/^\s*(ver|zusammen|in |gut |mit)/i.test(s.slice(m.index+m[0].length)))continue;z=m;break}
+  let head,mid;
+  if(b&&z&&z.index>b.index){head=s.slice(0,b.index);tail=s.slice(b.index+b[0].length,z.index);mid=s.slice(z.index+z[0].length)}
+  else{rest=b?s.slice(0,b.index):s;tail=b?s.slice(b.index+b[0].length):'';
+    if(z){head=rest.slice(0,z.index);mid=rest.slice(z.index+z[0].length)}
+    else{const ws=rest.split(' ').filter(Boolean),i=ws.findIndex((w,i)=>isQ(w)&&!/^(min|stund)/i.test(ws[i+1]||'')&&(!/^ein/i.test(w)||cl(ws[i+1]||'') in UNIT||isQ(ws[i+1]||'')));
+      if(i<0){const k=b?ws.length:cut(ws);head=ws.slice(0,k).join(' ');mid='';if(!b)tail=ws.slice(k).join(' ')}else{head=ws.slice(0,i).join(' ');mid=ws.slice(i).join(' ')}}
+    if(!b&&mid){const ws=mid.split(' ').filter(Boolean),k=cut(ws);mid=ws.slice(0,k).join(' ');tail=ws.slice(k).join(' ')}}
+  head=head.replace(/(\S+)\s+(minuten|minute|min|stunden|stunde)\b[,.]?/i,(_,n,u)=>{const m=mins(n,u);if(m==null)return _;r.mi=r.mi||m;return' '});
+  r.t=head.trim().replace(/^(?:(?:hallo|okay|ok|so|also|ähm?)[\s,.]+)*/i,'').replace(/^(?:ich\s+(?:möchte|will|hätte\s+gerne?)\s+|wir\s+machen\s+|heute\s+(?:machen\s+wir|gibt\s+es|koche\s+ich)\s+|es\s+gibt\s+)/i,'').replace(/^(?:(?:das|ein|mein|neues|ein\s+neues)\s+)?rezept\s*(?:für|heißt|ist|name)?[\s:,.]*/i,'').replace(/^(?:der\s+)?name\s*(?:ist)?[\s:,.]*/i,'')
+    .replace(/[\s,.:]+(?:und|dafür|dazu|für|die|mit|man\s+nehme)?[\s,.:]*$/i,'').replace(/\s+(?:anlegen|eingeben|machen|hinzufügen)$/i,'').replace(/\s+/g,' ').replace(/[\s,.:]+$/,'').trim();
   if(r.t)r.t=r.t[0].toUpperCase()+r.t.slice(1);
-  r.ing=splitIng(ing.replace(/^zutaten\s*(?:sind)?[\s:,.]*/i,'')).join('\n');
-  r.st=steps(st.replace(/^(?:zubereitung|anleitung)[\s:,.]*/i,''));return r
+  r.ing=splitIng(mid).join('\n');r.st=steps(tail.trim());return r
 }
 const num=(a,u)=>{if(a==null)return'';if(u=='g'||u=='ml')a=a<10?Math.round(a*10)/10:Math.round(a);else{const i=Math.floor(a+.001),f={.25:'¼',.5:'½',.75:'¾'}[Math.round((a-i)*100)/100];if(f)return(i||'')+f}return String(Math.round(a*100)/100).replace('.',',')};
 const qty=(a,u)=>{if(a!=null&&a>=1000&&(u=='g'||u=='ml')){a/=1000;u=u=='g'?'kg':'l'}return(num(a,u)+' '+u).trim()};
@@ -237,9 +273,9 @@ const title=()=>$('eT').textContent=editId?'Rezept bearbeiten':'Neues Rezept';
 $('form').oninput=keep;
 function takeAll(){
   const s=$('all').value;if(!s.trim())return toast('Erzähl oder tippe erst dein Rezept.');
-  const r=parseAll(s);if(!r.ing&&!r.st){toast('Sag „Zutaten“ und „Zubereitung“ dazu, dann kann ich es aufteilen.');return}
+  const r=parseAll(s);
   if(r.t)$('t').value=r.t;if(r.po)$('po').value=r.po;if(r.mi)$('mi2').value=r.mi;if(r.ing)$('ing').value=r.ing;if(r.st)$('st').value=r.st;keep();
-  toast('Aufgeteilt. Schau kurz drüber und speichere.');$('t').scrollIntoView({block:'center'})
+  toast(r.ing?'Aufgeteilt. Schau kurz drüber und speichere.':'Keine Zutaten erkannt. Sprich sie unten bei „Zutaten“ einzeln ein.');$('t').scrollIntoView({block:'center'})
 }
 $('split').onclick=()=>{stop();takeAll()};
 $('sep').onclick=()=>{$('ing').value=splitIng($('ing').value).join('\n');keep()};
