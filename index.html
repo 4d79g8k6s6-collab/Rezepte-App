@@ -22,7 +22,7 @@ input,textarea{width:100%;min-height:48px;border:2px solid var(--line);border-ra
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.mic.on{outline:4px solid var(--ink)}}
 </style></head><body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mi" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ca" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/></symbol><symbol id="mi" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol></svg>
 
 <style>
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:4px 24px}
@@ -56,19 +56,23 @@ input[type=checkbox]{flex:none;width:24px;height:24px;min-height:0;accent-color:
 
 <style>
 .tell{background:var(--soft);border:2px solid var(--line);border-radius:22px;padding:18px;margin-bottom:26px}.tell p{margin:6px 0 12px}
-.f{margin-bottom:20px}.f label{font-weight:600;display:block}.f .row{margin-bottom:6px;flex-wrap:nowrap}.three{display:grid;grid-template-columns:1fr 1fr;gap:12px}.three .f:last-child{grid-column:1/-1}
+.f{margin-bottom:20px}.f label{font-weight:600;display:block}.f .row{margin-bottom:6px;flex-wrap:nowrap}.cam{background:var(--holz)}progress{width:100%;height:12px;accent-color:var(--gold)}.three{display:grid;grid-template-columns:1fr 1fr;gap:12px}.three .f:last-child{grid-column:1/-1}
 </style>
 <main id="v-neu" hidden>
 <div class="top"><div class="w"><h1 id="eT">Neues Rezept</h1></div></div>
 <form class="w" id="form" autocomplete="off">
+<div class="tell"><h2>Aus dem Kochbuch</h2><p>Seite fotografieren, die App liest Name, Zutaten und Schritte heraus. Das Foto bleibt auf deinem Handy.</p>
+<button type="button" class="p" data-cam="all" style="width:100%">Seite fotografieren</button><input type="file" id="cf" accept="image/*" multiple hidden>
+<div id="cs" role="status" hidden><p id="cm" style="margin:12px 0 6px"></p><progress id="cp" max="1" value="0"></progress></div>
+<p class="m" style="margin-bottom:0;font-size:15px">Gerade von oben, bei gutem Licht, nur ein Rezept im Bild. Einzelne Spalten kannst du unten über die Kamera-Knöpfe bei Zutaten und Zubereitung aufnehmen.</p></div>
 <div class="tell"><div class="row" style="flex-wrap:nowrap"><h2 class="grow">Am Stück erzählen</h2><button type="button" class="mic" data-mic="all" aria-label="Ganzes Rezept einsprechen"><svg><use href="#mi"/></svg></button></div>
 <p>Erst der Name, dann die Zutaten mit Mengen, dann die Zubereitung. Am genauesten klappt es, wenn du <b>„Zutaten“</b>, <b>„Zubereitung“</b> und <b>„neuer Schritt“</b> dazusagst.</p>
 <p><b>Versprochen?</b> Sag einfach „nein“ oder „ich meine“ und dann das Richtige: „Öl, nein, Olivenöl“.</p>
 <textarea id="all" rows="4" aria-label="Erzähltes Rezept"></textarea><button type="button" class="p" id="split" style="margin-top:12px">In die Felder übernehmen</button></div>
 <div class="f"><div class="row"><label class="grow" for="t">Name</label><button type="button" class="mic" data-mic="t" aria-label="Name einsprechen"><svg><use href="#mi"/></svg></button></div><input id="t" required></div>
 <div class="three"><div class="f"><label for="po">Portionen</label><input id="po" type="number" inputmode="numeric" min="1" max="99"></div><div class="f"><label for="mi2">Minuten</label><input id="mi2" type="number" inputmode="numeric" min="0"></div><div class="f"><label for="tg">Stichworte, mit Komma getrennt</label><input id="tg" placeholder="schnell, vegetarisch"></div></div>
-<div class="f"><div class="row"><label class="grow" for="ing">Zutaten, eine pro Zeile</label><button type="button" class="mic" data-mic="ing" aria-label="Zutaten einsprechen"><svg><use href="#mi"/></svg></button></div><textarea id="ing" rows="7"></textarea><button type="button" id="sep" style="margin-top:8px">In Zeilen aufteilen</button></div>
-<div class="f"><div class="row"><label class="grow" for="st">Zubereitung, ein Schritt pro Zeile</label><button type="button" class="mic" data-mic="st" aria-label="Zubereitung einsprechen"><svg><use href="#mi"/></svg></button></div><textarea id="st" rows="7"></textarea><button type="button" id="miss" style="margin-top:8px">Fehlende Zutaten ergänzen</button></div>
+<div class="f"><div class="row"><label class="grow" for="ing">Zutaten, eine pro Zeile</label><button type="button" class="mic cam" data-cam="ing" aria-label="Zutaten fotografieren"><svg><use href="#ca"/></svg></button><button type="button" class="mic" data-mic="ing" aria-label="Zutaten einsprechen"><svg><use href="#mi"/></svg></button></div><textarea id="ing" rows="7"></textarea><button type="button" id="sep" style="margin-top:8px">In Zeilen aufteilen</button></div>
+<div class="f"><div class="row"><label class="grow" for="st">Zubereitung, ein Schritt pro Zeile</label><button type="button" class="mic cam" data-cam="st" aria-label="Zubereitung fotografieren"><svg><use href="#ca"/></svg></button><button type="button" class="mic" data-mic="st" aria-label="Zubereitung einsprechen"><svg><use href="#mi"/></svg></button></div><textarea id="st" rows="7"></textarea><button type="button" id="miss" style="margin-top:8px">Fehlende Zutaten ergänzen</button></div>
 <div class="row"><button class="p grow">Speichern</button><button type="button" id="cancel">Verwerfen</button></div></form>
 </main>
 
@@ -281,8 +285,24 @@ const HAND='von Hand',LL='Linkslauf';
 function tmTime(l){const m=l.match(/(\S+)\s+(sekunden?|sek\.?|minuten?|min\.?|stunden?|std\.?)(?![a-zäöü])/i);if(!m)return'';
   const half=/halben?\s+stunde/i.test(l)&&/^halb/i.test(m[1]);if(half)return'30 Min.';const v=val(m[1]);if(v==null)return'';const n=/^\d+\s*[-–]\s*\d+$/.test(m[1])?m[1]:String(v).replace('.',',');
   return/^sek/i.test(m[2])?n+' Sek.':/^st/i.test(m[2])?Math.round(v*60)+' Min.':n+' Min.'}
+/* Werte aus dem TM31-Handbuch: Lebensmittel, Art (m = nur mahlen), Einstellung, Menge */
+const TAB=[
+[/möhre|karotte/,'','3 Sek. / Stufe 5','700 g'],[/weißkohl|rotkohl|krautkopf|weißkraut|rotkraut/,'','10–12 Sek. / Stufe 4','400 g'],[/apfel|äpfel/,'','3 Sek. / Stufe 5','600 g'],
+[/vollmilchschoko/,'','4–5 Sek. / Stufe 7','200 g'],[/schoko|kuvertüre/,'','4–5 Sek. / Stufe 7','200 g, grob','5–7 Sek. / Stufe 8','200 g, fein'],
+[/brötchen|semmel/,'','10 Sek. / Stufe 5','3 Stück geviertelt, grob','15 Sek. / Stufe 7','3 Stück geviertelt, fein'],[/zwieback/,'','15 Sek. / Stufe 6','250 g'],
+[/kartoffel/,'r','10–15 Sek. / Stufe 5','1 kg, geviertelt'],[/parmesan/,'','15–20 Sek. / Stufe 10','100 g in Stücken'],[/gouda|käse/,'','5–7 Sek. / Stufe 5','200 g Gouda in Stücken'],
+[/kaffee/,'m','1 Min. / Stufe 9','100 g'],[/hirse/,'m','50 Sek. / Stufe 10','250 g'],[/leinsamen/,'m','15 Sek. / Stufe 9','200 g'],[/mohn/,'m','30 Sek. / Stufe 9','250 g'],[/sesam/,'m','15–20 Sek. / Stufe 9','200 g, fein'],[/mais/,'m','1½ Min. / Stufe 10','100–200 g'],[/pfeffer/,'m','8–10 Sek. / Stufe 10','10 g, grob'],[/reis/,'m','1 Min. / Stufe 10','100 g'],[/getreide|weizen|dinkel|roggen/,'m','1 Min. / Stufe 10','250 g, fein','15 Sek. / Stufe 10','250 g, grob'],[/zucker/,'m','20 Sek. / Stufe 10','200 g'],[/gewürz|kümmel|koriandersamen/,'m','1 Min. / Stufe 10','20 g'],
+[/mandel|nüsse|nuss/,'m','10 Sek. / Stufe 7','200 g, fein'],[/mandel|nüsse|nuss/,'','5–7 Sek. / Stufe 6','200 g'],
+[/petersilie|basilikum|kräuter|schnittlauch|dill|koriander|minze/,'','3 Sek. / Stufe 8','20 g'],[/knoblauch/,'','2 Sek. / Stufe 8','1 Zehe'],[/zwiebel|schalotte/,'','3 Sek. / Stufe 5','1 Zwiebel (50 g), bei mehr etwas länger'],[/eiswürfel/,'','4 Sek. / Stufe 5','200 g']];
+function tab(t){
+  const mill=/mahl|pulverisier/.test(t),grate=/reib|raspel|hobel/.test(t),hit=TAB.filter(x=>x[0].test(t)&&(x[1]=='m'?mill:x[1]=='r'?grate:true)),one=hit.filter((x,i)=>hit.findIndex(y=>y[0].source==x[0].source)==i).filter((x,i,a)=>!(/gouda/.test(x[0].source)&&a.some(y=>/parmesan/.test(y[0].source)))&&!(/schoko\|/.test(x[0].source)&&a.some(y=>/vollmilch/.test(y[0].source))));
+  if(one.length!=1||/gemüse|sellerie|tomate|paprika|zucchini|pilz|champignon/.test(t))return one.length>1&&one.every(x=>/Stufe 8/.test(x[2]))?{s:one[0][2],h:'Handbuchwert.'}:null;
+  const x=one[0],alt=x[4]&&(/fein/.test(t)&&/fein/.test(x[5])||/grob|schrot/.test(t)&&/grob/.test(x[5]));
+  return{s:alt?x[4]:x[2],h:'Handbuchwert für '+(alt?x[5]:x[3])+'.'}}
+/* Menge einer Zutat (Zahl) aus der Liste */
+const amount=(ing,re)=>{for(const l of ing.split('\n')){const p=parseIng(l);if(p.a!=null&&re.test(p.n.toLowerCase()))return p.a*(p.u=='kg'||p.u=='l'?1000:p.u=='Becher'?200:1)}return null};
 /* liefert je Schritt [{s:Einstellung, h:Hinweis, o:ohne Thermomix}] */
-function tm31(l,ing=''){
+function tm31(l,ing='',f=1){
   if(/\bstufe\s*\d|varoma|linkslauf|teigstufe/i.test(l))return[];
   const t=l.toLowerCase(),out=[],T=tmTime(l),at=re=>{const m=t.match(re);return m?m.index:-1};
   const add=(i,s,h='',o=false)=>out.push({i,s,h,o});
@@ -294,13 +314,12 @@ function tm31(l,ing=''){
   if(pasta&&/koch|gar/.test(t))return[{s:'Im eigenen Topf',h:'So bleibt im Mixtopf Platz für die Soße.',o:true}];
   let i;
   /* Zerkleinern */
-  if((i=at(/schneid|schnitten|(?:^|\s)(klein|fein|grob)?(ge)?hack(en|t)\b|würfeln|zerkleiner|reiben|raspel|hobel/))>=0){
-    if(meat||mince)add(i,'Fleisch '+HAND+' schneiden','',true);
+  if((i=at(/schneid|schnitten|(?:^|\s)(klein|fein|grob)?(ge)?hack(en|t)\b|würfeln|zerkleiner|reiben|raspel|hobel|mahlen|pulverisier/))>=0){
+    const tb=tab(t);
+    if(/rindfleisch/.test(t)&&!/schneid|würfel|hackfleisch/.test(t))add(i,'8–10 Sek. / Stufe 6½','Handbuchwert für 300 g, angefroren und in Stücken.');
+    else if(meat||mince)add(i,'Fleisch '+HAND+' schneiden','',true);
     else if(/scheiben|streifen|ringe|spalten|halbier|vierteln/.test(t))add(i,'In Form schneiden: '+HAND,'',true);
-    else if(/parmesan|käse|gouda/.test(t))add(i,'10 Sek. / Stufe 8','In Stücken von etwa 3 cm einfüllen.');
-    else if(/nüsse|nuss|mandel|schoko/.test(t))add(i,'5 Sek. / Stufe 6');
-    else if(/petersilie|basilikum|kräuter|schnittlauch|dill|koriander|minze/.test(t)&&!/zwiebel|karotte|möhre/.test(t))add(i,'3 Sek. / Stufe 8','Mixtopf und Kräuter sollten trocken sein.');
-    else if(/knoblauch|ingwer/.test(t)&&!/zwiebel|karotte|möhre|gemüse/.test(t))add(i,'3 Sek. / Stufe 8','Mit dem Spatel nach unten schieben.');
+    else if(tb)add(i,tb.s,tb.h);
     else if(/tomate|paprika|zucchini|pilz|champignon/.test(t)&&!/zwiebel|karotte|möhre|gemüse/.test(t))add(i,'4 Sek. / Stufe 4','In groben Stücken einfüllen.');
     else add(i,'5 Sek. / Stufe 5','In groben Stücken einfüllen, danach mit dem Spatel nach unten schieben.')}
   /* Anbraten und Dünsten: 120 °C gibt es am TM31 nicht, dafür Varoma */
@@ -316,11 +335,15 @@ function tm31(l,ing=''){
   else if((i=at(/köchel|simmer|einkoch|reduzier/))>=0){hot=true;add(i,(T||'Zeit nach Rezept')+' / 90 °C / '+LL+' / Stufe 1',/reduzier|einkoch/.test(t)?'Ohne Messbecher, Gareinsatz als Spritzschutz auf den Deckel stellen.':'')}
   else if((i=at(/(?:^|\s)(weich|gar|mit|fertig)?(ge)?koch(en|t)\b|(?:^|\s)garen/))>=0){hot=true;add(i,(T||'Zeit nach Rezept')+' / 100 °C / '+LL+' / Stufe 1')}
   /* Pürieren, Schlagen, Kneten, Schmelzen, Rühren */
-  if((i=at(/pürier|(?:^|\s)(auf)?mixen/))>=0)add(i,'30 Sek. / Stufe 3–6 langsam steigern','Heißes erst etwas abkühlen lassen. Messbecher aufsetzen, nie mit Turbo.');
-  if((i=at(/schlag/))>=0&&/sahne/.test(t))add(i,'Rühraufsatz / Stufe 3, auf Sicht','Topf und Sahne gut kühlen. Dabeibleiben, sonst wird es Butter.');
-  else if(i>=0&&/eiweiß|eischnee|steif/.test(t))add(i,'Rühraufsatz / 3–4 Min. / Stufe 3','Mixtopf muss fettfrei sein.');
+  if(/mayo/.test(t)&&/rühr|schlag|emulg|mix/.test(t))return[{s:'5–10 Min. / Stufe 3½',h:'Handbuchwert für etwa 300 g. Öl langsam auf den Deckel gießen, Messbecher bleibt drin.'}];
+  if((i=at(/shake|smoothie/))>=0&&/mix|pürier/.test(t))add(i,'20–30 Sek. / Stufe 10','Handbuchwert für 250–500 g Obst und 1 Liter Milch, kalt.');
+  else if((i=at(/pürier|(?:^|\s)(auf)?mixen/))>=0)add(i,'30 Sek. / Stufe 3–6 langsam steigern','Heißes erst etwas abkühlen lassen. Messbecher aufsetzen, nie mit Turbo.');
+  if((i=at(/schlag/))>=0&&/sahne/.test(t)){const g=(amount(ing,/sahne/)||0)*f;add(i,!g||g>300&&g<500?'Rühraufsatz / Stufe 3, auf Sicht':g<=300?'Rühraufsatz / ca. 40 Sek. / Stufe 3':'Rühraufsatz / ca. 3–3½ Min. / Stufe 3–3½','Handbuch: 200 g etwa 40 Sek., 600 g etwa 3–3½ Min. Zuschauen und aufhören, sobald sie fest ist.')}
+  else if(i>=0&&/eiweiß|eischnee|steif/.test(t)){const n=(amount(ing,/^ei(er|wei|klar|\b)/)||3)*f;add(i,'Rühraufsatz / '+(n<=4?'2–3':n<=8?'3½':'5½')+' Min. / Stufe 4','Handbuchwert für '+(n<=4?3:n<=8?7:10)+' Eiweiß. Der Mixtopf muss fettfrei sein.')}
   else if(i>=0||(i=at(/verquirl/))>=0)add(i,'20 Sek. / Stufe 4');
-  if((i=at(/knet/))>=0)add(i,(/^\d+ Min/.test(T)&&parseInt(T)<=3?T:'2–3 Min.')+' / Teigstufe','Bei schwerem Teig höchstens etwa 500 g Mehl, Gerät nicht allein lassen.');
+  if((i=at(/knet/))>=0&&/mürbe/.test(t+ing.toLowerCase()))add(i,'1 Min. / Stufe 5','Handbuchwert für etwa 650 g Mürbeteig.');
+  else if(i>=0&&/pizza/.test(t))add(i,'2 Min. / Teigstufe','Handbuchwert für etwa 600 g Pizzateig.');
+  else if(i>=0)add(i,(/^\d+ Min/.test(T)&&parseInt(T)<=3?T:'2–3 Min.')+' / Teigstufe','Handbuchwert für 900–1000 g Hefeteig. Gerät nicht allein lassen.');
   if((i=at(/schmelz|zerlass/))>=0&&!hot)add(i,/schoko|kuvertüre/.test(t)?'3 Min. / 50 °C / Stufe 2':'2 Min. / 60 °C / Stufe 1');
   if(!hot&&!out.length&&(i=at(/unterheb/))>=0)add(i,'10 Sek. / '+LL+' / Stufe 2');
   else if(!hot&&!out.length&&(i=at(/rühr|misch|vermeng/))>=0)add(i,/teig|mehl/.test(t)||/mehl/i.test(ing)&&/alles|zutaten|glatt/.test(t)?'30 Sek. / Stufe 4':'10 Sek. / '+LL+' / Stufe 2');
@@ -400,11 +423,11 @@ function draw(){
 }
 function detail(){
   $('tmB').setAttribute('aria-pressed',tmOn);const r=get(cur);$('tmN').hidden=!tmOn||!r;
-  if(r&&tmOn){const g=tmFill(r.ing,por/(+r.po||4));$('tmN').innerHTML=(g>1800?`<b>Zu viel für einen Durchgang:</b> grob geschätzt ${(g/1000).toFixed(1).replace('.',',')} kg. In den TM31 passen beim Kochen etwa 1,8 Liter. Weniger Portionen wählen oder aufteilen.<br>`:'')+'Die Einstellungen sind Richtwerte. Heißes nur langsam hochdrehen und die Max-Markierung beachten.'}
+  if(r&&tmOn){const g=tmFill(r.ing,por/(+r.po||4));$('tmN').innerHTML=(g>1800?`<b>Zu viel für einen Durchgang:</b> grob geschätzt ${(g/1000).toFixed(1).replace('.',',')} kg. In den TM31 passen beim Kochen etwa 1,8 Liter. Weniger Portionen wählen oder aufteilen.<br>`:'')+'Zerkleinern, Schlagen und Kneten nach TM31-Handbuch, der Rest sind Richtwerte. Heißes nur langsam hochdrehen und die Max-Markierung beachten.'}
   if(!r){$('dT').textContent=ready?'Rezept nicht gefunden':'Lädt …';$('dIng').innerHTML=$('dSteps').innerHTML=$('dM').textContent='';return}
   const f=por/(+r.po||4);$('dT').textContent=r.t;$('dM').textContent=[r.mi?r.mi+' Minuten':'',r.tg.join(', ')].filter(Boolean).join(' · ');$('dP').innerHTML=plate(r);$('pn').textContent=por+(por==1?' Portion':' Portionen');
   $('dIng').innerHTML=r.ing.split('\n').filter(Boolean).map((l,i)=>{const p=parseIng(l);return`<li><label><input type="checkbox" data-i="${i}" ${off.has(i)?'':'checked'}><b>${esc(qty(p.a==null?null:p.a*f,p.u))}</b><span>${esc(p.n)}</span></label></li>`}).join('');
-  $('dSteps').innerHTML=r.st.split('\n').filter(Boolean).map(s=>`<li>${esc(s)}${tmOn?tm31(s,r.ing).map(x=>`<span class="tm${x.o?' o':''}">${esc(x.s)}</span>${x.h?`<span class="tmh">${esc(x.h)}</span>`:''}`).join(''):''}</li>`).join('')||'<p class="m">Noch keine Schritte eingetragen.</p>'
+  $('dSteps').innerHTML=r.st.split('\n').filter(Boolean).map(s=>`<li>${esc(s)}${tmOn?tm31(s,r.ing,por/(+r.po||4)).map(x=>`<span class="tm${x.o?' o':''}">${esc(x.s)}</span>${x.h?`<span class="tmh">${esc(x.h)}</span>`:''}`).join(''):''}</li>`).join('')||'<p class="m">Noch keine Schritte eingetragen.</p>'
 }
 function addShop(list){
   const open=items().filter(s=>!s.done).map(s=>({...s})),ch=new Map();
@@ -451,6 +474,99 @@ $('form').onsubmit=e=>{e.preventDefault();stop();const t=$('t').value.trim();if(
   drop();toast('Gespeichert.');go('r-'+id)};
 $('cancel').onclick=()=>{stop();const d=snap();drop();go(d.editId?'r-'+d.editId:'rezepte');if(d.f.t||d.f.all||d.f.ing)toast('Verworfen.',()=>{fill(d);keep();go('neu')})};
 
+/* ---------- Kochbuch fotografieren: Texterkennung läuft auf dem Gerät ---------- */
+/* zwei Spalten anhand der Wortpositionen trennen; liefert Abschnitte aus Zeilen {t:Text,h:Höhe} */
+function columns(lines){
+  const sl=lines.filter(l=>l.words.length>2).map(l=>{const a=l.words[0].bbox,b=l.words[l.words.length-1].bbox;return((b.y1+b.y0)-(a.y1+a.y0))/2/((b.x0+b.x1-a.x0-a.x1)/2||1)}).sort((a,b)=>a-b),k0=sl.length?sl[sl.length>>1]:0;
+  const yc=w=>(w.bbox.y0+w.bbox.y1)/2-k0*(w.bbox.x0+w.bbox.x1)/2;
+  let good=lines.flatMap(l=>l.words).filter(w=>w.text.trim()&&w.confidence>25&&(!/^[^a-zäöüß\d½¼¾]+$/i.test(w.text)||/^[|%&]$/.test(w.text)));
+  /* einzelne Zeichen weit ab am Seitenrand sind Knicke und Schatten */
+  {const big=good.filter(w=>w.text.length>2);if(big.length){const a=Math.min(...big.map(w=>w.bbox.x0)),b=Math.max(...big.map(w=>w.bbox.x1)),h=big.map(w=>w.bbox.y1-w.bbox.y0).sort((x,y)=>x-y)[big.length>>1];good=good.filter(w=>w.bbox.x0>a-h*4&&w.bbox.x1<b+h*4)}}
+  /* Wörter gleicher Höhe zu Zeilen fassen */
+  const rows=ws=>{ws=ws.slice().sort((a,b)=>yc(a)-yc(b));const o=[];for(const w of ws){const h=w.bbox.y1-w.bbox.y0,c=o[o.length-1];if(c&&yc(w)-c.y<Math.max(c.mh,Math.min(h,c.mh*2))*.6){c.w.push(w);c.y+=(yc(w)-c.y)/c.w.length;c.mh+=(h-c.mh)/c.w.length}else o.push({w:[w],y:yc(w),mh:h})}
+    return o.map(l=>{l.w.sort((a,b)=>a.bbox.x0-b.bbox.x0);return l})};
+  const L=rows(good);if(!L.length)return[];
+  const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1],hh=ws=>med(ws.map(w=>w.bbox.y1-w.bbox.y0)),H=hh(good),x0=Math.min(...good.map(w=>w.bbox.x0)),x1=Math.max(...good.map(w=>w.bbox.x1)),ym=med(good.map(yc));
+  /* Zeilen als Text; br = deutlicher Abstand davor (neuer Absatz) */
+  const lay=ws=>{const R=rows(ws),p=R.slice(1).map((l,i)=>l.y-R[i].y),m=p.length?med(p):0;return R.map((l,i)=>({t:l.w.map(q=>q.text).join(' '),h:hh(l.w),br:i>0&&p[i-1]>m*1.5}))};
+  /* senkrechte (auch leicht schräge) Lücke suchen, die über möglichst viele Zeilen durchgeht */
+  const both=(R,at)=>{let a=0,b=0;for(const l of R)for(const w of l.w)(w.bbox.x0+w.bbox.x1)/2<at(l.y)?a+=w.text.length:b+=w.text.length;return Math.min(a,b)>(a+b)*.15};
+  let best={s:0};
+  for(let k=18;k<=82;k++)for(let g=-8;g<=8;g+=2){const at=y=>x0+(x1-x0)*k/100+g/100*(y-ym);let sum=0,st=0;
+    const F=L.map(l=>{const x=at(l.y);let a=-1e9,b=1e9;for(const w of l.w){if(w.bbox.x0<x-H*.15&&w.bbox.x1>x+H*.15)return 0;(w.bbox.x0+w.bbox.x1)/2<x?a=Math.max(a,w.bbox.x1):b=Math.min(b,w.bbox.x0)}return a>-1e9&&b<1e9?(b-a>H*.75?1:0):-1});
+    F.forEach((v,i)=>{if(sum<=0){sum=0;st=i}sum+=v==1?1:v?0:-1.5;if(sum>=3&&sum>best.s+Math.abs(g)*.02&&both(L.slice(st,i+1),at))best={s:sum,f:st,z:i,at,F}})}
+  if(best.s<3){const o=lay(good);return[o]}
+  let{f,z,at,F}=best;while(f>0&&F[f-1]!=0)f--;while(z<L.length-1&&F[z+1]!=0)z++;
+  const pick=(a,b,g)=>L.slice(a,b).flatMap(l=>l.w).filter(g||(()=>true)),mid=w=>(w.bbox.x0+w.bbox.x1)/2,head=lay(pick(0,f)),tail=lay(pick(z+1)),le=pick(f,z+1,w=>mid(w)<at(yc(w))),ri=pick(f,z+1,w=>mid(w)>=at(yc(w)));
+  head.top=true;return[head,lay(le),lay(ri),tail].filter(x=>x.length)}
+const fixOcr=t=>t.replace(/[|_—~]+$/,'').replace(/^[^a-zäöüß\d½¼¾%('/„]+/i,'').replace(/\b(\d+)\s*(?:qg|q|9g)\s/,'$1 g ').replace(/^(?:[%Y]2?|V2|1\/2|'\/2)\s+(?=(?:TL|EL|l|Bund|Päckchen|Zitrone|Zwiebel|Becher|Tasse|Liter|Teelöffel|Esslöffel)\b)/,'½ ').replace(/^(\d+)\s*[|!I1]\s+(?=[A-ZÄÖÜ])/,'$1 l ').replace(/^(\d+)\s*(?:mi|m!|m\||mI|m1|mil)\s/,'$1 ml ').replace(/^(\d{2,4})\s+[98]\s+(?=[A-ZÄÖÜ])/,'$1 g ').replace(/^(\d+(?:[.,\/]\d+)?|½)\s+(?:EI|E1|El)\s+(?=[A-ZÄÖÜ])/,'$1 EL ').replace(/^(\d+(?:[.,\/]\d+)?|½)\s+(?:TI|T1|Tl)\s+(?=[A-ZÄÖÜ])/,'$1 TL ').replace(/^(\d+)(g|kg|ml|EL|TL)\b/,'$1 $2').trim();
+const isIng=t=>{const w=t.split(/\s+/);if(t.length>58||/^\d+[.)]\s/.test(t)||/[.!]$/.test(t)&&w.length>4)return false;if(w.some((x,i)=>i&&isV(x,w[i-1])&&!/^(ge|vor)/.test(x)))return false;
+  if(isQ(w[0])||/^(etwas|ca\.?|circa|einige|je)$/i.test(w[0]))return w.length>1&&!/^(min|stund|grad|°|sek|person|portion)/i.test(w[1]);
+  return w.length<=6&&/^[A-ZÄÖÜ]/.test(t)&&!!w.slice(0,4).some(food)&&!/\b(die|den|das|der|dem|im|darin|mit)\b/i.test(t)};
+const joinLines=a=>a.reduce((o,l)=>{const t=l.t??l,br=l.br;return !o?t:/[a-zäöüß][-¬]$/.test(o)&&/^[a-zäöüß]/.test(t)?o.slice(0,-1)+t:br||/^\d{1,2}[.,)]\s*[A-ZÄÖÜ]/.test(t)?o+'\n'+t:o+' '+t},'');
+const prose=a=>steps(joinLines(a).split('\n').map(l=>l.replace(/^\d{1,2}[.,)]\s*(?=[A-ZÄÖÜ])/,'').replace(/[|_—~]+/g,'').trim()).join('\n'));
+function ingLines(a){const o=[];for(const t of a){if(/^(für\s.*|zutaten.*|außerdem):?$/i.test(t))continue;
+    if(o.length&&(/^[a-zäöüß(]/.test(t)&&!/^(etwas|ca)\b/.test(t)||/(?:[,(-]|z\. ?B\.)$/.test(o[o.length-1])&&!isQ(t.split(' ')[0])))o[o.length-1]=o[o.length-1].replace(/([a-zäöüß])-$/,'$1')+(/-$/.test(o[o.length-1])?'':' ')+t;else o.push(t)}
+  return o.map(t=>t.replace(/[.,;]$/,'')).filter(t=>/[a-zäöü]{2}/i.test(t))}
+const niceName=t=>t&&t==t.toUpperCase()?t.toLowerCase().replace(/(^|\s|-)([a-zäöü])/g,(_,a,b)=>a+b.toUpperCase()).replace(/\s(Mit|Und|Vom|Von|In|Im|Aus|Auf|Nach|Der|Die|Das|Zu)(?=\s)/g,m=>m.toLowerCase()):t;
+function readPage(lines){
+  const r={t:'',po:'',mi:'',ing:[],st:[]},raw=[];let S=columns(lines).map(s=>s.map(l=>({...l,top:s.top,t:fixOcr(l.t)})).filter(l=>(l.t.match(/[a-zäöüß]/gi)||[]).length>1));
+  S.forEach(s=>raw.push(...s.map(l=>l.t)));
+  const everything=S.flat();if(!everything.length)return{...r,raw:''};
+  /* Name: größte Schrift */
+  const hs=everything.map(l=>l.h).sort((a,b)=>a-b),mid=hs[hs.length>>1],nm=S.flat().filter(l=>!/\d/.test(l.t)&&!/^(zutaten|zubereitung)/i.test(l.t)&&l.t.length>3&&!/[.,;:]$/.test(l.t)&&/^[A-ZÄÖÜ„"]/.test(l.t)&&!isQ(l.t.split(' ')[0])),big=Math.max(0,...nm.map(l=>l.h));
+  if(big>mid*1.3){const i=S.flat().findIndex(l=>l.h==big&&nm.includes(l)),f=S.flat(),o=[f[i]];for(let k=i+1;k<f.length&&k<i+3&&f[k].h>Math.max(big*.62,mid*1.2)&&nm.includes(f[k]);k++)o.push(f[k]);r.t=joinLines(o.map(l=>l.t));S=S.map(s=>s.filter(l=>!o.includes(l)))}
+  let mode='';for(const s of S){let cur=mode;const buf=[];
+    for(let i=0;i<s.length;i++){let t=s[i].t;const k=buf.length?buf[buf.length-1]:null;
+      let m=t.match(/(\d+)\s*(?:-\s*\d+\s*)?(?:personen|portionen|person)/i);if(m&&t.length<70){r.po=r.po||+m[1];t=t.replace(/(?:zutaten\s*)?(?:für\s*)?(?:ca\.?\s*)?\d+\s*(?:-\s*\d+\s*)?(?:personen|portionen|person)[\s:+·|,-]*/i,'')}
+      m=t.match(/^[^a-zäöü]*(?:zubereitungszeit|arbeitszeit|zubereitung|backzeit|kochzeit|garzeit|dauer|fertig in|zeit)[\s:]*(?:ca\.?\s*)?(\S+)\s*(min\S*|std\S*|stunden?)\.?/i);if(m){const v=val(m[1]);if(v)r.mi=(+r.mi||0)+Math.round(v*(/^st/i.test(m[2])?60:1));continue}
+      if(/^zutaten\b/i.test(t)&&t.length<30){cur='ing';continue}
+      if(/^(zubereitung|so geht('|’)?s|anleitung)\b/i.test(t)&&t.length<30){cur='st';continue}
+      if((t.match(/[a-zäöüß]/gi)||[]).length<3||/^(zubereitungs|arbeits|koch|back)?zeit:?$/i.test(t))continue;if(/^\d+\s*(min\S*|minuten)\.?$/i.test(t)&&!r.mi){r.mi=parseInt(t);continue}buf.push({t,cur,br:s[i].br})}
+    const ratio=buf.filter(l=>isIng(l.t)).length/(buf.length||1);let seen=ratio>=.4,run=true;
+    buf.forEach((l,i)=>{const c=l.cur||(seen?'ing':'st');
+      /* ohne Überschrift: Zutatenblock endet bei der ersten längeren Anweisung */
+      if(l.cur=='st'){r.st.push({t:l.t,br:l.br});return}
+      if(l.cur=='ing'||c=='ing'){if(!isIng(l.t)&&(/^\d+[.)]\s+[A-ZÄÖÜ]/.test(l.t)||l.t.length>46||l.t.split(' ').some((w,j,a)=>j&&isV(w,a[j-1])&&!/^(ge|vor)/.test(w))))seen=false,buf.slice(i).forEach(x=>x.cur='st'),r.st.push({t:l.t,br:l.br});else r.ing.push(l.t);return}
+      if(run&&isIng(l.t)&&(buf[i+1]&&isIng(buf[i+1].t)||i&&isIng(buf[i-1].t)))r.ing.push(l.t);else{if(l.t.length>30)run=false;r.st.push({t:l.t,br:l.br})}});
+    }
+  /* Vorspann über den Spalten ohne Tätigkeit gehört nicht in die Schritte */
+  const intro=S.flat().filter(l=>l.top).map(l=>l.t);if(intro.length&&!intro.join(' ').split(' ').some((w,i,a)=>i&&isV(w,a[i-1])))r.st=r.st.filter(l=>!intro.includes(l.t));
+  if(!r.t){const i=r.st.findIndex(({t})=>t.length>3&&t.length<45&&!/[.,]$/.test(t));if(i==0)r.t=r.st.shift().t}
+  r.t=niceName(r.t);
+  r.ing=ingLines(r.ing).join('\n');r.st=prose(r.st);r.raw=raw.join('\n');return r}
+let ocr=null,camF='all',camBusy=false;
+const camSay=(t,v)=>{$('cs').hidden=!t;$('cm').textContent=t||'';if(v!=null)$('cp').value=v};
+function getOcr(){return ocr??=(async()=>{
+  if(!window.Tesseract)await new Promise((ok,no)=>{const e=document.createElement('script');e.src='ocr/tesseract.min.js';e.onload=ok;e.onerror=()=>{e.remove();no(Error('laden'))};document.head.append(e)});
+  const u=new URL('ocr',location.href.split('#')[0].replace(/[^/]*$/,'')).href;
+  return Tesseract.createWorker('deu',1,{workerPath:u+'/worker.min.js',corePath:u,langPath:u,workerBlobURL:false,logger:m=>{if(m.status=='recognizing text')camSay('Text wird gelesen …',.2+m.progress*.8)}})})().catch(e=>{ocr=null;throw e})}
+/* Schatten und Papierfarbe ausgleichen: jeden Punkt durch die Helligkeit seiner Umgebung teilen */
+function even(c,x){const W=c.width,H=c.height,B=40,bw=Math.ceil(W/B),bh=Math.ceil(H/B),im=x.getImageData(0,0,W,H),d=im.data,g=new Uint8Array(W*H);
+  for(let i=0,j=0;j<g.length;i+=4,j++)g[j]=(d[i]*3+d[i+1]*6+d[i+2])/10;
+  const m=new Float32Array(bw*bh);for(let by=0;by<bh;by++)for(let bx=0;bx<bw;bx++){const v=[];for(let y=by*B;y<Math.min(H,by*B+B);y+=4)for(let q=bx*B;q<Math.min(W,bx*B+B);q+=4)v.push(g[y*W+q]);v.sort((a,b)=>a-b);m[by*bw+bx]=v[v.length*.85|0]||1}
+  for(let y=0,j=0;y<H;y++){const fy=Math.min(bh-1,Math.max(0,y/B-.5)),y0=fy|0,y1=Math.min(bh-1,y0+1),ty=fy-y0;
+    for(let q=0;q<W;q++,j++){const fx=Math.min(bw-1,Math.max(0,q/B-.5)),a0=fx|0,a1=Math.min(bw-1,a0+1),tx=fx-a0,b=(m[y0*bw+a0]*(1-tx)+m[y0*bw+a1]*tx)*(1-ty)+(m[y1*bw+a0]*(1-tx)+m[y1*bw+a1]*tx)*ty;
+      d[j*4]=d[j*4+1]=d[j*4+2]=Math.min(255,g[j]/Math.max(b,30)*245)}}
+  x.putImageData(im,0,0)}
+/* verkleinern, damit es auf dem Handy schnell geht; dreht Hochkantfotos richtig */
+async function shrink(file){const u=URL.createObjectURL(file);try{const i=new Image;i.src=u;await i.decode();const k=Math.min(1,2400/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=i.naturalWidth*k;c.height=i.naturalHeight*k;const x=c.getContext('2d');x.drawImage(i,0,0,c.width,c.height);even(c,x);return c}finally{URL.revokeObjectURL(u)}}
+async function readPhotos(files,f){
+  if(camBusy||!files.length)return;camBusy=true;$('cs').scrollIntoView({block:'center'});
+  try{camSay('Texterkennung wird geladen, beim ersten Mal etwa 5 MB …',.05);const w=await getOcr(),R=[];let conf=0;
+    for(const x of files){camSay('Text wird gelesen …',.2);const cv=await shrink(x),{data}=await w.recognize(cv,{rotateAuto:true});conf+=data.confidence;let p=0;const ls=data.blocks.flatMap(b=>b.paragraphs.flatMap(g=>(p++,g.lines.map(l=>({words:l.words,bbox:l.bbox,p})))));const pg=readPage(ls);
+      /* große Überschriften in Großbuchstaben übersieht die Erkennung manchmal: oberen Rand einzeln lesen */
+      if(f=='all'&&!pg.t&&ls.length){const top=Math.min(...ls.map(l=>l.bbox.y0)),h=ls.map(l=>l.bbox.y1-l.bbox.y0).sort((a,b)=>a-b)[ls.length>>1];if(top>h*2){await w.setParameters({tessedit_pageseg_mode:'6'});const q=await w.recognize(cv,{rectangle:{left:0,top:0,width:cv.width,height:Math.round(top-h*.3)}});await w.setParameters({tessedit_pageseg_mode:'3'});
+        const ws=q.data.words.filter(o=>o.confidence>60&&/[a-zäöüß]{3}/i.test(o.text)).map(o=>o.text);if(ws.length&&ws.length<9)pg.t=niceName(ws.join(' '))}}
+      R.push(pg)}
+    conf/=files.length;const more=(id,t)=>{if(t)$(id).value=[$(id).value.trim(),t].filter(Boolean).join('\n')};let n=0;
+    if(f=='all'){for(const r of R){if(r.t&&!$('t').value)$('t').value=r.t;if(r.po&&!$('po').value)$('po').value=r.po;if(r.mi&&!$('mi2').value)$('mi2').value=r.mi;more('ing',r.ing);more('st',r.st);n+=(r.ing+r.st).length}more('all',R.map(r=>r.raw).join('\n'))}
+    else for(const a of R){const l=a.raw.split('\n'),t=f=='ing'?(a.ing.split('\n').length>1?a.ing:ingLines(l).join('\n')):a.st||prose(l);more(f,t);n+=t.length}
+    keep();toast(n<20?'Kaum Text erkannt. Bitte gerade und bei hellem Licht nochmal fotografieren.':conf<65?'Das Foto war schwer zu lesen. Bitte alles genau prüfen.':f=='all'&&!$('t').value?'Übernommen. Den Namen konnte ich nicht lesen, bitte eintragen und die Mengen prüfen.':'Übernommen. Bitte prüfen, vor allem die Mengen.');if(n>=20)$(f=='all'?'t':f).scrollIntoView({block:'center'})}
+  catch(e){console.warn(e);toast(window.claude?'Das Fotografieren geht nur über den GitHub-Link, nicht in Claude.':'Texterkennung konnte nicht geladen werden. Prüfe das Internet und versuche es nochmal.')}
+  camBusy=false;camSay('')}
+$('cf').onchange=e=>{const f=[...e.target.files];e.target.value='';readPhotos(f,camF)};
+
 /* ---------- Sprache ---------- */
 let dic=null,ses=null;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 window.claude?.use?.('dictation').then(d=>{if(!d)return;dic=d;
@@ -492,7 +608,7 @@ $('big').onclick=()=>{if(ses?.f=='all')return stop();if(location.hash!='#neu'){i
 
 /* ---------- Klicks ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.go)go(d.go);if(d.mic)mic(d.mic);
+  if(d.go)go(d.go);if(d.mic)mic(d.mic);if(d.cam&&!camBusy){stop();camF=d.cam;$('cf').click()}
   if('tag'in d){tag=tag==d.tag?'':d.tag;draw()}
   if(d.x){const o=get(d.x);del(d.x);toast(o.n+' entfernt.',()=>put(o))}});
 $('q').oninput=draw;$('goData').onclick=()=>go('daten');
@@ -502,7 +618,7 @@ $('toShop').onclick=()=>{const r=get(cur);if(!r)return;const f=por/(+r.po||4),n=
 $('tmB').onclick=()=>{tmOn=!tmOn;try{localStorage.setItem('rz-tm',tmOn?'1':'0')}catch{}detail()};
 $('dEdit').onclick=()=>{const r=get(cur);if(!r)return;fill({editId:r.id,f:{t:r.t,po:r.po,mi2:r.mi||'',tg:r.tg.join(', '),ing:r.ing,st:r.st}});go('neu')};
 $('dDel').onclick=()=>{const r=get(cur);if(!r)return;go('rezepte');del(r.id);toast('„'+r.t+'“ gelöscht.',()=>put(r))};
-$('dCopy').onclick=()=>{const r=get(cur);if(r)copy(`${r.t} (${r.po} Portionen)\n\nZutaten\n${r.ing}\n\nZubereitung${tmOn?' (Thermomix TM31)':''}\n${tmOn?r.st.split('\n').map(l=>[l,...tm31(l,r.ing).map(x=>'→ '+tmLine(x))].join('\n')).join('\n'):r.st}`,'Rezept kopiert.')};
+$('dCopy').onclick=()=>{const r=get(cur);if(r)copy(`${r.t} (${r.po} Portionen)\n\nZutaten\n${r.ing}\n\nZubereitung${tmOn?' (Thermomix TM31)':''}\n${tmOn?r.st.split('\n').map(l=>[l,...tm31(l,r.ing,por/(+r.po||4)).map(x=>'→ '+tmLine(x))].join('\n')).join('\n'):r.st}`,'Rezept kopiert.')};
 $('sf').onsubmit=e=>{e.preventDefault();addShop(splitIng($('sa').value).map(parseIng));$('sa').value=''};
 $('shop').onchange=e=>{const o=get(e.target.dataset.s);if(o)put({...o,done:e.target.checked})};
 $('sClr').onclick=()=>{const d=items().filter(s=>s.done);if(d.length){del(...d.map(s=>s.id));toast('Erledigte entfernt.',()=>put(...d))}else toast('Noch nichts abgehakt.')};
