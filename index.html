@@ -298,7 +298,7 @@ function tab(t){
   const mill=/mahl|pulverisier/.test(t),grate=/reib|raspel|hobel/.test(t),hit=TAB.filter(x=>x[0].test(t)&&(x[1]=='m'?mill:x[1]=='r'?grate:true)),one=hit.filter((x,i)=>hit.findIndex(y=>y[0].source==x[0].source)==i).filter((x,i,a)=>!(/gouda/.test(x[0].source)&&a.some(y=>/parmesan/.test(y[0].source)))&&!(/schoko\|/.test(x[0].source)&&a.some(y=>/vollmilch/.test(y[0].source))));
   if(one.length!=1||/gemüse|sellerie|tomate|paprika|zucchini|pilz|champignon/.test(t))return one.length>1&&one.every(x=>/Stufe 8/.test(x[2]))?{s:one[0][2],h:'Handbuchwert.'}:null;
   const x=one[0],alt=x[4]&&(/fein/.test(t)&&/fein/.test(x[5])||/grob|schrot/.test(t)&&/grob/.test(x[5]));
-  return{s:alt?x[4]:x[2],h:'Handbuchwert für '+(alt?x[5]:x[3])+'.'}}
+  return{s:alt?x[4]:x[2],h:'Handbuchwert für '+(alt?x[5]:x[3])+'.'+(x[1]=='m'?' Der Mixtopf muss ganz trocken sein.':/petersilie/.test(x[0].source)?' Kräuter vorher trocken tupfen.':grate&&/möhre|kohl|apfel/.test(x[0].source)?' Vorher in gleich große Stücke schneiden.':'')}}
 /* Menge einer Zutat (Zahl) aus der Liste */
 const amount=(ing,re)=>{for(const l of ing.split('\n')){const p=parseIng(l);if(p.a!=null&&re.test(p.n.toLowerCase()))return p.a*(p.u=='kg'||p.u=='l'?1000:p.u=='Becher'?200:1)}return null};
 /* liefert je Schritt [{s:Einstellung, h:Hinweis, o:ohne Thermomix}] */
@@ -316,7 +316,7 @@ function tm31(l,ing='',f=1){
   /* Zerkleinern */
   if((i=at(/schneid|schnitten|(?:^|\s)(klein|fein|grob)?(ge)?hack(en|t)\b|würfeln|zerkleiner|reiben|raspel|hobel|mahlen|pulverisier/))>=0){
     const tb=tab(t);
-    if(/rindfleisch/.test(t)&&!/schneid|würfel|hackfleisch/.test(t))add(i,'8–10 Sek. / Stufe 6½','Handbuchwert für 300 g, angefroren und in Stücken.');
+    if(/rindfleisch/.test(t)&&!/schneid|würfel|hackfleisch/.test(t))add(i,'8–10 Sek. / Stufe 6½','Handbuchwert für 300 g. Vorher in Stücke schneiden und etwa 2 Stunden einfrieren.');
     else if(meat||mince)add(i,'Fleisch '+HAND+' schneiden','',true);
     else if(/scheiben|streifen|ringe|spalten|halbier|vierteln/.test(t))add(i,'In Form schneiden: '+HAND,'',true);
     else if(tb)add(i,tb.s,tb.h);
@@ -336,8 +336,8 @@ function tm31(l,ing='',f=1){
   else if((i=at(/(?:^|\s)(weich|gar|mit|fertig)?(ge)?koch(en|t)\b|(?:^|\s)garen/))>=0){hot=true;add(i,(T||'Zeit nach Rezept')+' / 100 °C / '+LL+' / Stufe 1')}
   /* Pürieren, Schlagen, Kneten, Schmelzen, Rühren */
   if(/mayo/.test(t)&&/rühr|schlag|emulg|mix/.test(t))return[{s:'5–10 Min. / Stufe 3½',h:'Handbuchwert für etwa 300 g. Öl langsam auf den Deckel gießen, Messbecher bleibt drin.'}];
-  if((i=at(/shake|smoothie/))>=0&&/mix|pürier/.test(t))add(i,'20–30 Sek. / Stufe 10','Handbuchwert für 250–500 g Obst und 1 Liter Milch, kalt.');
-  else if((i=at(/pürier|(?:^|\s)(auf)?mixen/))>=0)add(i,'30 Sek. / Stufe 3–6 langsam steigern','Heißes erst etwas abkühlen lassen. Messbecher aufsetzen, nie mit Turbo.');
+  if((i=at(/shake|smoothie/))>=0&&/mix|pürier/.test(t))add(i,'20–30 Sek. / Stufe 10','Erst das Obst auf Stufe 5–6 zerkleinern, dann die kalte Flüssigkeit dazu. Handbuchwert für 250–500 g Obst und 1 Liter Milch.');
+  else if((i=at(/pürier|(?:^|\s)(auf)?mixen/))>=0)/obst|frucht|früchte|banane|beere|mango|avocado|aufstrich|pesto|hummus|kichererbse|dip\b|kalt/.test(t)&&!/heiß|suppe|gekocht/.test(t)&&!hot?add(i,'30 Sek. / Stufe 5–10','Handbuch: Stufe 5–10. Danach mit dem Spatel vom Rand lösen und bei Bedarf wiederholen.'):add(i,'30 Sek. / Stufe 3–6 langsam steigern','Vorsichtiger Wert für Heißes: erst etwas abkühlen lassen, Messbecher aufsetzen, nie mit Turbo. Ist alles kalt, geht laut Handbuch Stufe 5–10.');
   if((i=at(/schlag/))>=0&&/sahne/.test(t)){const g=(amount(ing,/sahne/)||0)*f;add(i,!g||g>300&&g<500?'Rühraufsatz / Stufe 3, auf Sicht':g<=300?'Rühraufsatz / ca. 40 Sek. / Stufe 3':'Rühraufsatz / ca. 3–3½ Min. / Stufe 3–3½','Handbuch: 200 g etwa 40 Sek., 600 g etwa 3–3½ Min. Zuschauen und aufhören, sobald sie fest ist.')}
   else if(i>=0&&/eiweiß|eischnee|steif/.test(t)){const n=(amount(ing,/^ei(er|wei|klar|\b)/)||3)*f;add(i,'Rühraufsatz / '+(n<=4?'2–3':n<=8?'3½':'5½')+' Min. / Stufe 4','Handbuchwert für '+(n<=4?3:n<=8?7:10)+' Eiweiß. Der Mixtopf muss fettfrei sein.')}
   else if(i>=0||(i=at(/verquirl/))>=0)add(i,'20 Sek. / Stufe 4');
