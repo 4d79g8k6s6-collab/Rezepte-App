@@ -43,7 +43,7 @@ input,textarea{width:100%;min-height:48px;border:2px solid var(--line);border-ra
 input[type=checkbox]{flex:none;width:24px;height:24px;min-height:0;accent-color:var(--red);margin:0}
 #dSteps{padding-inline-start:28px;font-size:18px}#dSteps li{margin-bottom:14px;padding-inline-start:6px}#dSteps li::marker{font-weight:800;color:var(--red)}
 .tm{display:block;width:fit-content;max-width:100%;margin-top:8px;border:2px solid #111;border-radius:14px;background:var(--gold);color:#111;padding:5px 12px;font:600 15px/1.35 var(--mono);letter-spacing:-.02em}.tm.o{background:var(--holz)}.am{display:block;margin-top:5px;padding-inline-start:10px;border-inline-start:3px solid var(--gold);font-size:16px;font-weight:600;line-height:1.4}.tmh{display:block;margin-top:4px;font-size:15px;color:var(--mute)}
-.tmn{background:var(--soft);border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin:14px 0 0;font-size:15px}.seg{display:flex;margin-top:12px;border:2px solid #111;border-radius:99px;overflow:hidden;background:var(--holz)}.seg button{flex:1;border:0;border-radius:0;background:none}.seg button[aria-pressed=true]{background:var(--gold)}.seg button+button{border-inline-start:2px solid #111}
+.tmn{background:var(--soft);border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin:14px 0 0;font-size:15px}.wk{display:flex;gap:12px;align-items:center;min-height:48px;margin-top:8px}.seg{display:flex;margin-top:12px;border:2px solid #111;border-radius:99px;overflow:hidden;background:var(--holz)}.seg button{flex:1;border:0;border-radius:0;background:none}.seg button[aria-pressed=true]{background:var(--gold)}.seg button+button{border-inline-start:2px solid #111}
 mark{background:var(--gold);color:#111;border-radius:6px;padding:1px 5px;font-weight:600;-webkit-box-decoration-break:clone;box-decoration-break:clone}.chk{border:2px solid #111;border-radius:99px;background:var(--holz);color:#111;padding:1px 8px}#gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:18px}#gal button{flex:none;padding:0;width:min(82%,420px);aspect-ratio:4/3;border-radius:18px;overflow:hidden;scroll-snap-align:start;background:var(--holz)}#gal button:only-child{width:100%;max-width:560px}#gal img{width:100%;height:100%;object-fit:cover;display:block}.cols{display:grid;gap:28px}@media(min-width:760px){.cols{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
 .hero{display:flex;gap:18px;align-items:center}.hero svg{width:clamp(96px,26vw,170px);flex:none}
 </style>
@@ -52,7 +52,7 @@ mark{background:var(--gold);color:#111;border-radius:6px;padding:1px 5px;font-we
 <div class="w" id="gal" style="padding-bottom:0" hidden></div>
 <div class="w cols"><section><div class="row"><h2 class="grow">Zutaten</h2><button id="pm" aria-label="Weniger Portionen">−</button><b id="pn"></b><button id="pp" aria-label="Mehr Portionen">+</button></div>
 <ul id="dIng"></ul><button class="p" id="toShop" style="width:100%">Auf den Einkaufszettel</button><p class="m" style="margin:8px 0 10px">Hake an, was du einkaufen musst. „Alle auswählen“ lässt weg, was ihr immer da habt.</p><button id="selAll">Alle auswählen</button> <button data-da>Immer da: ändern</button></section>
-<section><div class="row"><h2 class="grow">Zubereitung</h2></div><div class="seg" id="tmB" role="group" aria-label="Fassung wählen"><button data-tm="0">Normal</button><button data-tm="1">Thermomix TM31</button></div><p class="tmn" id="tmN" hidden></p><ol id="dSteps"></ol><div class="tell" style="margin-top:26px"><h2>Nachgekocht?</h2><p>Halte fest, wie es geworden ist. Das Titelbild siehst du auch in der Liste.</p><button class="p" id="pAdd">Foto vom Essen hinzufügen</button><input type="file" id="pf" accept="image/*" multiple hidden></div><div class="row"><button id="dEdit">Bearbeiten</button><button id="dCopy">Als Text kopieren</button><button id="dDel">Löschen</button></div></section></div>
+<section><div class="row"><h2 class="grow">Zubereitung</h2></div><div class="seg" id="tmB" role="group" aria-label="Fassung wählen"><button data-tm="0">Normal</button><button data-tm="1">Thermomix TM31</button></div><label class="wk" id="wkL" hidden><input type="checkbox" id="wk" role="switch"><span>Display beim Kochen anlassen</span></label><p class="tmn" id="tmN" hidden></p><ol id="dSteps"></ol><div class="tell" style="margin-top:26px"><h2>Nachgekocht?</h2><p>Halte fest, wie es geworden ist. Das Titelbild siehst du auch in der Liste.</p><button class="p" id="pAdd">Foto vom Essen hinzufügen</button><input type="file" id="pf" accept="image/*" multiple hidden></div><div class="row"><button id="dEdit">Bearbeiten</button><button id="dCopy">Als Text kopieren</button><button id="dDel">Löschen</button></div></section></div>
 </main>
 
 <style>
@@ -551,6 +551,21 @@ async function connect(){
   }catch(e){console.warn(e);fin()}
 }
 
+/* ---------- Display anlassen: nur solange ein Rezept offen ist ---------- */
+let wkOn=false,wkS=null,wkBusy=false;try{wkOn=localStorage.getItem('rz-wach')=='1'}catch{}
+const wkCan='wakeLock'in navigator;
+async function wake(tell){
+  const want=wkCan&&wkOn&&location.hash.startsWith('#r-')&&document.visibilityState=='visible';$('wkL').hidden=!wkCan;$('wk').checked=wkOn;
+  if(!want){const w=wkS;wkS=null;w?.release().catch(()=>{});return}
+  if(wkS||wkBusy)return;wkBusy=true;
+  try{const w=await navigator.wakeLock.request('screen');wkS=w;w.addEventListener('release',()=>{if(wkS==w)wkS=null});if(tell)toast('Das Display bleibt an, solange ein Rezept offen ist.')}
+  catch(e){console.warn(e);if(tell){wkOn=false;$('wk').checked=false;toast('Das Handy erlaubt es gerade nicht. Schalte den Stromsparmodus aus und versuche es nochmal.')}}
+  wkBusy=false;if(wkS&&!(wkOn&&location.hash.startsWith('#r-')))wake()}
+$('wk').onchange=async e=>{wkOn=e.target.checked;await wake(wkOn);try{localStorage.setItem('rz-wach',wkOn?'1':'0')}catch{}};
+document.addEventListener('visibilitychange',()=>wake());
+/* manche Handys geben die Sperre erst nach einer Berührung frei */
+document.addEventListener('click',()=>{if(wkOn&&!wkS)wake()});
+
 /* ---------- Fotos vom Essen: liegen in der Datenbank dieses Browsers, t = klein, b = groß ---------- */
 let pics={},pdb=null;
 const pOpen=()=>pdb??=new Promise((ok,no)=>{const q=indexedDB.open('rz-fotos',1);q.onupgradeneeded=()=>{q.result.createObjectStore('t',{keyPath:'id'});q.result.createObjectStore('b',{keyPath:'id'})};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}).catch(e=>{pdb=null;throw e});
@@ -591,7 +606,7 @@ function route(){
   if(h.startsWith('r-')){cur=h.slice(2);v='rezept'}
   if(!$('v-'+v))v='rezepte';
   if(view!=v+cur){if(v=='rezept'){off.clear();por=+get(cur)?.po||4}offFor='';tmFor='';scrollTo(0,0);if(v!='neu')stop()}
-  view=v+cur;
+  view=v+cur;wake();
   for(const m of document.querySelectorAll('main'))m.hidden=m.id!='v-'+v;
   for(const b of document.querySelectorAll('nav [data-go]'))b.dataset.go==v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   draw()
@@ -616,7 +631,7 @@ function draw(){
 }
 /* Einheit ohne Zahl oder Thermomix-Angabe mit Lücke: lieber nachfragen als raten */
 const noQty=l=>/^(Prisen?|Bund|EL|TL|g|ml|kg|Dosen?|Zehen?|Päckchen|Becher|Tassen?|Stangen?|Würfel|Scheiben?)\s+[A-ZÄÖÜ]/.test(l);
-const gap=l=>/(^|[a-zäöüß]\s+)(Min|Sek)\.?\s*\/|Stufe(?!\s*[\d½])(?=\s+[a-zäöü]|[.,]|$)|\/\s*$/.test(l)&&/Stufe|Varoma|Sek|Min/.test(l)||/(^|\s)\d+ \d+ (?!x\b)[a-zäöüß]/.test(l);
+const gap=l=>/(^|[a-zäöüß]\s+)(Min|Sek)\.?\s*\/|\/\s*Stufe(?!\s*[\d½])(?=\s+[a-zäöü]|[.,]|$)|\/\s*$/.test(l)&&/Stufe|Varoma|Sek|Min/.test(l)||/(^|\s)\d+ \d+ (?!x\b)[a-zäöüß]/.test(l);
 /* ---------- Grundvorrat: wird beim Einkauf von selbst abgewählt ---------- */
 const DA='Wasser, Salz, Pfeffer, Zucker, Öl, Essig, Paprikapulver, Currypulver, Zimt, Muskat, Oregano, Kümmel';
 let daT=DA;try{daT=localStorage.getItem('rz-da')??DA}catch{}
