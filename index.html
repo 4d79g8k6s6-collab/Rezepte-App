@@ -27,7 +27,7 @@ input,textarea{width:100%;min-height:48px;border:2px solid var(--line);border-ra
 <style>
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:4px 24px}
 .card{display:flex;gap:16px;align-items:center;text-align:start;background:none;color:var(--ink);border:0;border-radius:0;border-bottom:2px solid var(--line);padding:14px 0;width:100%;font:400 16px/1.4 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.01em;text-transform:none}.card svg{flex:none;width:84px}.card h2{margin-bottom:5px}
-#tags{display:flex;gap:8px;overflow-x:auto;padding-top:14px}#tags:empty{display:none}#tags button{flex:none;background:var(--bg)}#tags button[aria-pressed=true]{background:#111;color:var(--gold)}
+.sec{grid-column:1/-1;margin-top:26px}#tags{display:flex;gap:8px;overflow-x:auto;padding-top:14px}#tags:empty{display:none}#tags button{flex:none;background:var(--bg)}#tags button[aria-pressed=true]{background:#111;color:var(--gold)}
 #empty{text-align:center;padding:12px 0}#empty svg{width:min(260px,70vw)}#empty p{max-width:38ch;margin:10px auto 18px}
 </style>
 <main id="v-rezepte">
@@ -205,7 +205,7 @@ function bySteps(l){if(/[,.!:;]\s/.test(l)||/\b(wenn|sobald|bis|falls|damit)\b/i
   o.push(ws.slice(a).join(' '));return o}
 const steps=s=>s.replace(/(^|[\s,.]+)(?:und\s+)?als\s+nächstes[\s,.:]+/gi,'\n').replace(/[,.]?\s*(?:und\s+)?(?:neuer|nächster|neue|nächste)\s+(?:schritt|zeile)[,.:]?\s*/gi,'\n').replace(/[,.]?\s*\bschritt\s+(?:\d+|eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)\b[,.:]?\s*/gi,'\n')
   .split('\n').flatMap(l=>{const o=[''];for(const w of l.trim().split(/\s+/)){const c=cl(w),last=o[o.length-1];
-      if(last&&(/[a-zäöüß)]{3}[.!]$/i.test(last)||/^(dann|danach|anschließend|zuletzt|abschließend)$/.test(c)&&last.split(' ').length>2&&!/(wenn|sobald|bis|falls)\b[^.]*$/i.test(last)))o.push(w);
+      if(last&&(/[a-zäöüß)]{3}[.!]$/i.test(last)&&!/(^|[\s\d(])(min|sek|std|max|evtl|bzw|inkl|ca)\.$/i.test(last)||/^(dann|danach|anschließend|zuletzt|abschließend)$/.test(c)&&last.split(' ').length>2&&!/(wenn|sobald|bis|falls)\b[^.]*$/i.test(last)))o.push(w);
       else o[o.length-1]=(last+' '+w).trim()}
     return o.flatMap(bySteps).map(x=>x.replace(/[\s,]+(?:und)?$/i,''))})
   .map(x=>x.trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1)).join('\n');
@@ -312,6 +312,7 @@ function tm31(l,ing='',f=1){
   if(/ruhen|gehen lassen|kühl ?stellen|abkühlen|kaltstellen|marinieren/.test(t)&&!/koch|köch|rühr|knet/.test(t))return[];
   const pasta=/(nudeln?|spaghetti|pasta|penne|tagliatelle|gnocchi)/.test(t);
   if(pasta&&/koch|gar/.test(t))return[{s:'Im eigenen Topf',h:'So bleibt im Mixtopf Platz für die Soße.',o:true}];
+  if(/reis(?!mehl)/.test(t)&&/koch|gar/.test(t)&&!/milchreis|risotto|preis|kreis/.test(t))return[{s:(T||(/vollkorn|natur/.test(t)?'40 Min.':'30 Min.'))+' / 100 °C / Stufe 1',h:'Reis in den Gareinsatz. Handbuch: 250 g Reis mit '+(/vollkorn|natur/.test(t)?'1250':'1000')+' g Wasser.'}];
   let i;
   /* Zerkleinern */
   if((i=at(/schneid|schnitten|(?:^|\s)(klein|fein|grob)?(ge)?hack(en|t)\b|würfeln|zerkleiner|reiben|raspel|hobel|mahlen|pulverisier/))>=0){
@@ -326,6 +327,8 @@ function tm31(l,ing='',f=1){
   let hot=false;
   if((i=at(/anbrat|anbrät|scharf brat|bräunen|dünst|anschwitz|glasig|anröst|schwitz/))>=0){hot=true;
     if(mince)add(i,(T||'5 Min.')+' / Varoma / '+LL+' / Stufe 1','Hackfleisch vorher zerzupfen. Ohne Messbecher, dann verdampft mehr Flüssigkeit.');
+    else if(/speck/.test(t)&&!/hähnchen|huhn|rind|schwein|filet|fisch/.test(t))add(i,(T||'2½ Min.')+' / Varoma / Stufe 2','Handbuchwert für 100 g Speck.');
+    else if(/zwiebel/.test(t)&&!/karotte|möhre|gemüse|fleisch|knoblauch/.test(t))add(i,(T||'2½ Min.')+' / Varoma / Stufe 1','Handbuchwert für 70 g Zwiebeln und 20 g Öl.');
     else if(meat)add(i,'In der Pfanne anbraten','Fleischstücke bekommen im TM31 kaum Röstaromen.',true);
     else add(i,(T||'3 Min.')+' / Varoma / Stufe 1',/öl|butter|fett/.test(t)?'':'Mit etwas Öl oder Butter.')}
   else if(/(?:^|\s)braten/.test(t))return[{s:'In der Pfanne',h:'',o:true}];
@@ -363,19 +366,39 @@ function plate(r){
   return`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="57" fill="#e6d3b5" stroke="#111" stroke-width="1.6"/><circle cx="60" cy="60" r="42" fill="#fff" stroke="#111" stroke-width="1.2"/>${r.id=='leer'?'':o}</svg>`
 }
 
+/* ---------- Mitgelieferte Basisrezepte für den TM31 (Mengen und Einstellungen aus dem Buch) ---------- */
+const BASE=Object.fromEntries([
+['eier','Eier kochen',14,'4 Eier (M)\n500 g Wasser',"Eier in den Gareinsatz legen, höchstens 8 Stück.\nWasser in den Mixtopf füllen, Gareinsatz einhängen und den Messbecher aufsetzen.\nHart kochen: 14 Min. / Varoma / Stufe 1. Sehr weich 11, weich 12, wachsweich 13, sehr hart 15 Min.\nEier danach kurz kalt abschrecken."],
+['eischnee','Eischnee',4,'10 Eiweiß\n1 TL Zitronensaft',"Rühraufsatz in den sauberen, fettfreien Mixtopf stecken.\nEiweiß und Zitronensaft steif schlagen: 3–3½ Min. / Stufe 4. Bei 3 Eiweiß reichen etwa 2 Min. Mehr als 10 Eiweiß passen nicht."],
+['suppe','Gebundene Gemüsesuppe',15,'300 g Gemüse in Stücken, z. B. Brokkoli, Blumenkohl oder Zucchini\n500 g Wasser\n250 g Milch\n1 Würfel Gemüsebrühe\n40 g Mehl oder Reismehl\n½ TL Salz\n¼ TL Pfeffer\n30 g Butter',"Gemüse zerkleinern: 2 Sek. / Stufe 6\nAlles andere dazugeben und kochen: 10 Min. / 100 °C / Stufe 4\nWer es fein mag, püriert die Suppe: 10 Sek. / Stufe 10. Sie ist heiß: Messbecher aufsetzen und die Stufe nur langsam hochdrehen."],
+['brei','Gemüse-Kartoffel-Fleisch-Brei',20,'100 g Gemüse in Stücken\n50 g Kartoffeln in Stücken\n30 g Fleisch\n400 g Wasser\n40 g Orangensaft\n1 EL Rapsöl',"Der Brei ist für Babys im zweiten Lebenshalbjahr gedacht.\nGemüse, Kartoffeln und Fleisch zerkleinern: 4 Sek. / Stufe 5. Danach in den Gareinsatz umfüllen.\nWasser in den Mixtopf füllen, Gareinsatz einhängen und garen: 15 Min. / Varoma / Stufe 1\nGareinsatz herausnehmen und das Garwasser auffangen.\nGegartes mit 60 g Garwasser, Orangensaft und Rapsöl zweimal pürieren: 15 Sek. / Stufe 8. Dazwischen mit dem Spatel nach unten schieben.\nVor dem Füttern abkühlen lassen und die Temperatur prüfen."],
+['griess','Grießbrei',11,'1 l Milch\n100 g Grieß\n25 g Zucker',"Rühraufsatz einsetzen.\nAlles in den Mixtopf geben und garen: 11 Min. / 90 °C / Stufe 2. Für festeren Brei bis 120 g Grieß nehmen.\nIn eine Schüssel umfüllen und auskühlen lassen. Honig geht statt Zucker auch."],
+['himbeer','Himbeerkonfitüre',20,'1 kg Himbeeren\n1 kg Gelierzucker 1:1',"Himbeeren zerkleinern: 5 Sek. / Stufe 5\nGelierzucker dazugeben und kochen: 14 Min. / 100 °C / Stufe 2. Mit 500 g Gelierzucker 2:1 sind es 13 Min.\nEine Gelierprobe machen.\nIn heiß ausgespülte Gläser füllen, zuschrauben und 5 Minuten auf den Kopf stellen."],
+['langreis','Langkornreis',30,'250 g Langkornreis\n1 l Wasser\n½ TL Salz',"Wasser und Salz in den Mixtopf füllen.\nReis in den Gareinsatz geben, einhängen und garen: 30 Min. / 100 °C / Stufe 1"],
+['mehlschwitze','Mehlschwitze',12,'40 g Butter\n40 g Mehl',"Butter schmelzen: 3 Min. / 100 °C / Stufe 1\nMehl dazugeben und anschwitzen: 3 Min. / 100 °C / Stufe 1\n500 g Fond oder andere Flüssigkeit dazugeben und binden: 6 Min. / 90 °C / Stufe 4"],
+['milchreis','Milchreis',53,'1 l Milch\n200 g Milchreis\n50 g Zucker\n1 Prise Salz',"Milch, Zucker und Salz aufkochen: 8 Min. / 100 °C / Stufe 1\nReis dazugeben und ohne Messbecher garen: 30 Min. / 90 °C / Linkslauf / Stufe 1. Für festeren Milchreis bis 230 g nehmen.\nIn eine Schüssel umfüllen und noch 15 Minuten quellen lassen."],
+['sahne','Sahne schlagen',0,'200 g Sahne',"Rühraufsatz einsetzen und die Sahne einfüllen, höchstens 600 g.\nAuf Sicht steif schlagen: ca. 40 Sek. / Stufe 3. Die Zeit hängt von Menge, Temperatur und Fett ab. Bei 600 g etwa 3–3½ Min.\nZucker oder Sahnesteif erst kurz vor Schluss dazugeben."],
+['spaghetti','Spaghetti kochen',22,'250 g Spaghetti\n1,5 l Wasser\n1 TL Olivenöl\n2 TL Salz',"Wasser, Öl und Salz zum Kochen bringen: 12 Min. / 100 °C / Stufe 1\nSpaghetti nach und nach durch die Deckelöffnung stecken und garen: 8–10 Min. / 90 °C / Stufe 1. Die Zeit auf der Packung beachten.\nAbgießen."],
+['speck','Speck andünsten',3,'100 g Speck in groben Stücken',"Speck zerkleinern: 5 Sek. / Stufe 8\nAndünsten: 2½ Min. / Varoma / Stufe 2"],
+['vanille','Vanillezucker',0,'1 Stange Vanille in Stücken\n200 g Zucker',"Zucker und Vanille zusammen in einem Glas 2 bis 3 Tage trocknen lassen.\nBeides im trockenen Mixtopf pulverisieren: 15 Sek. / Stufe 10\nGut verschlossen aufbewahren. 1 gehäufter TL entspricht etwa 1 Päckchen Vanillinzucker."],
+['vollreis','Vollkornreis',40,'250 g Vollkornreis\n1,25 l Wasser\n½ TL Salz',"Wasser und Salz in den Mixtopf füllen.\nReis in den Gareinsatz geben, einhängen und garen: 40 Min. / 100 °C / Stufe 1"],
+['wasser','Wasser kochen',8,'1 l Wasser',"Wasser aufkochen: 7½–8 Min. / 100 °C / Stufe 1. Bei 500 g reichen etwa 5 Min."],
+['zwiebel','Zwiebeln andünsten',3,'70 g Zwiebeln\n20 g Olivenöl',"Zwiebeln zerkleinern: 4 Sek. / Stufe 5\nOlivenöl dazugeben und andünsten: 2½ Min. / Varoma / Stufe 1"]
+].map(([i,t,mi,ing,st])=>['tm'+i,{id:'tm'+i,k:'r',t,po:1,pu:1,mi,tg:['basisrezept'],ing,st,at:0}]));
+
 /* ---------- Speichern: Warteschlange im Browser, dauerhaft in der Datenbank ---------- */
 let box={},remote={},db=null,base='',busy=false,ready=false,lsOk=true;
 try{box=JSON.parse(localStorage.getItem('rz-box')||'{}')}catch{lsOk=false}
 const saveBox=()=>{try{localStorage.setItem('rz-box',JSON.stringify(box))}catch{lsOk=false}};
-const all=()=>{const m={...remote};for(const i in box)if(!m[i]||box[i].at>=m[i].at)m[i]=box[i];return Object.values(m).filter(x=>!x.del)};
-const recs=()=>all().filter(x=>x.k=='r').sort((a,b)=>a.t.localeCompare(b.t,'de')),items=()=>all().filter(x=>x.k=='s');
+const all=()=>{const m={...BASE,...remote};for(const i in box)if(!m[i]||box[i].at>=m[i].at)m[i]=box[i];return Object.values(m).filter(x=>!x.del)};
+const recs=()=>all().filter(x=>x.k=='r').sort((a,b)=>(a.id in BASE)-(b.id in BASE)||a.t.localeCompare(b.t,'de')),items=()=>all().filter(x=>x.k=='s');
 const get=i=>all().find(x=>x.id==i);
 function put(...os){for(const o of os)box[o.id]={...o,at:Date.now()};saveBox();draw();flush()}
 const del=(...is)=>put(...is.map(id=>({id,del:1})));
 async function flush(){
   if(!db||busy)return;busy=true;
   try{for(let i;i=Object.keys(box)[0];){const o=box[i],d=db.doc(base+'/'+i);
-    if(o.del){await d.delete();delete remote[i]}else{await d.set(o);remote[i]=o}
+    if(o.del&&!(i in BASE)){await d.delete();delete remote[i]}else{await d.set(o);remote[i]=o}
     if(box[i]?.at===o.at)delete box[i];saveBox()}}
   catch(e){console.warn('Speichern in der Datenbank nicht möglich',e)}
   busy=false;where()}
@@ -415,19 +438,21 @@ function draw(){
   const T=[...new Set(R.flatMap(r=>r.tg))].sort();if(tag&&!T.includes(tag))tag='';
   $('tags').innerHTML=T.map(x=>`<button data-tag="${esc(x)}" aria-pressed="${x==tag}">${esc(x)}</button>`).join('');
   const F=find();
-  $('cnt').textContent=!R.length?(ready?'':'Rezepte werden geladen …'):F.length?(F.length==1?'1 Rezept':F.length+' Rezepte'):'Dazu gibt es noch kein Rezept in deiner Sammlung.';
+  $('cnt').textContent=!R.length?(ready?'':'Rezepte werden geladen …'):F.length?(!R.some(x=>!(x.id in BASE))&&!$('q').value&&!tag?'Noch keine eigenen Rezepte. Tippe unten aufs Mikrofon oder fotografiere eine Kochbuchseite.':F.length==1?'1 Rezept':F.length+' Rezepte'):'Dazu gibt es noch kein Rezept in deiner Sammlung.';
   $('empty').hidden=!!R.length||!ready;
-  $('list').innerHTML=F.map(({r,hit})=>`<button class="card" data-go="r-${esc(r.id)}">${plate(r)}<span><h2>${esc(r.t)}</h2><span class="m">${esc([hit||'',r.mi?r.mi+' Min.':'',r.tg.join(', ')].filter(Boolean).join(' · ')||r.ing.split('\n').filter(Boolean).length+' Zutaten')}</span></span></button>`).join('');
+  $('list').innerHTML=F.map(({r,hit},i)=>(r.id in BASE&&!$('q').value&&!tag&&!(F[i-1]?.r.id in BASE)?'<h2 class="sec">Thermomix-Basisrezepte</h2>':'')+`<button class="card" data-go="r-${esc(r.id)}">${plate(r)}<span><h2>${esc(r.t)}</h2><span class="m">${esc([hit||'',r.mi?r.mi+' Min.':'',r.tg.join(', ')].filter(Boolean).join(' · ')||r.ing.split('\n').filter(Boolean).length+' Zutaten')}</span></span></button>`).join('');
   if(v.startsWith('r-'))detail();
   shop()
 }
 function detail(){
   $('tmB').setAttribute('aria-pressed',tmOn);const r=get(cur);$('tmN').hidden=!tmOn||!r;
-  if(r&&tmOn){const g=tmFill(r.ing,por/(+r.po||4));$('tmN').innerHTML=(g>1800?`<b>Zu viel für einen Durchgang:</b> grob geschätzt ${(g/1000).toFixed(1).replace('.',',')} kg. In den TM31 passen beim Kochen etwa 1,8 Liter. Weniger Portionen wählen oder aufteilen.<br>`:'')+'Zerkleinern, Schlagen und Kneten nach TM31-Handbuch, der Rest sind Richtwerte. Heißes nur langsam hochdrehen und die Max-Markierung beachten.'}
+  if(r?.pu){$('tmN').hidden=por==1;$('tmN').textContent='Die Zeiten gelten für die einfache Menge. Bei mehr dauert es länger, und die Max-Markierung im Mixtopf darf nicht überschritten werden.'}
+  $('tmB').hidden=!!r?.pu;
+  if(r&&tmOn&&!r.pu){const g=tmFill(r.ing,por/(+r.po||4));$('tmN').innerHTML=(g>1800?`<b>Zu viel für einen Durchgang:</b> grob geschätzt ${(g/1000).toFixed(1).replace('.',',')} kg. In den TM31 passen beim Kochen etwa 1,8 Liter. Weniger Portionen wählen oder aufteilen.<br>`:'')+'Zerkleinern, Schlagen und Kneten nach TM31-Handbuch, der Rest sind Richtwerte. Heißes nur langsam hochdrehen und die Max-Markierung beachten.'}
   if(!r){$('dT').textContent=ready?'Rezept nicht gefunden':'Lädt …';$('dIng').innerHTML=$('dSteps').innerHTML=$('dM').textContent='';return}
-  const f=por/(+r.po||4);$('dT').textContent=r.t;$('dM').textContent=[r.mi?r.mi+' Minuten':'',r.tg.join(', ')].filter(Boolean).join(' · ');$('dP').innerHTML=plate(r);$('pn').textContent=por+(por==1?' Portion':' Portionen');
+  const f=por/(+r.po||4);$('dT').textContent=r.t;$('dM').textContent=[r.mi?r.mi+' Minuten':'',r.tg.join(', ')].filter(Boolean).join(' · ');$('dP').innerHTML=plate(r);$('pn').textContent=r.pu?por+'× Menge':por+(por==1?' Portion':' Portionen');
   $('dIng').innerHTML=r.ing.split('\n').filter(Boolean).map((l,i)=>{const p=parseIng(l);return`<li><label><input type="checkbox" data-i="${i}" ${off.has(i)?'':'checked'}><b>${esc(qty(p.a==null?null:p.a*f,p.u))}</b><span>${esc(p.n)}</span></label></li>`}).join('');
-  $('dSteps').innerHTML=r.st.split('\n').filter(Boolean).map(s=>`<li>${esc(s)}${tmOn?tm31(s,r.ing,por/(+r.po||4)).map(x=>`<span class="tm${x.o?' o':''}">${esc(x.s)}</span>${x.h?`<span class="tmh">${esc(x.h)}</span>`:''}`).join(''):''}</li>`).join('')||'<p class="m">Noch keine Schritte eingetragen.</p>'
+  $('dSteps').innerHTML=r.st.split('\n').filter(Boolean).map(s=>{const m=s.match(/^(.*?):\s*((?:ca\. )?[\d½–]+ (?:Sek|Min)\. \/ [^:]*?Stufe [\d½–]+)(?:\.\s*(.+))?\.?$/);return m?`<li>${esc(m[1])}<span class="tm">${esc(m[2])}</span>${m[3]?`<span class="tmh">${esc(m[3])}</span>`:''}</li>`:`<li>${esc(s)}${tmOn&&!r.pu?tm31(s,r.ing,por/(+r.po||4)).map(x=>`<span class="tm${x.o?' o':''}">${esc(x.s)}</span>${x.h?`<span class="tmh">${esc(x.h)}</span>`:''}`).join(''):''}</li>`}).join('')||'<p class="m">Noch keine Schritte eingetragen.</p>'
 }
 function addShop(list){
   const open=items().filter(s=>!s.done).map(s=>({...s})),ch=new Map();
@@ -470,7 +495,7 @@ $('split').onclick=()=>{stop();takeAll()};
 $('miss').onclick=()=>{stop();addMissing(true)};
 $('sep').onclick=()=>{$('ing').value=splitIng($('ing').value).join('\n');keep()};
 $('form').onsubmit=e=>{e.preventDefault();stop();const t=$('t').value.trim();if(!t)return;const id=editId||uid();
-  put({id,k:'r',t,po:Math.max(1,+$('po').value||4),mi:+$('mi2').value||0,tg:[...new Set($('tg').value.split(',').map(x=>x.trim()).filter(Boolean))],ing:$('ing').value.split('\n').map(x=>x.trim()).filter(Boolean).join('\n'),st:steps($('st').value)});
+  put({id,k:'r',...(get(id)?.pu?{pu:1}:{}),t,po:Math.max(1,+$('po').value||4),mi:+$('mi2').value||0,tg:[...new Set($('tg').value.split(',').map(x=>x.trim()).filter(Boolean))],ing:$('ing').value.split('\n').map(x=>x.trim()).filter(Boolean).join('\n'),st:steps($('st').value)});
   drop();toast('Gespeichert.');go('r-'+id)};
 $('cancel').onclick=()=>{stop();const d=snap();drop();go(d.editId?'r-'+d.editId:'rezepte');if(d.f.t||d.f.all||d.f.ing)toast('Verworfen.',()=>{fill(d);keep();go('neu')})};
 
@@ -619,14 +644,14 @@ $('toShop').onclick=()=>{const r=get(cur);if(!r)return;const f=por/(+r.po||4),n=
 $('tmB').onclick=()=>{tmOn=!tmOn;try{localStorage.setItem('rz-tm',tmOn?'1':'0')}catch{}detail()};
 $('dEdit').onclick=()=>{const r=get(cur);if(!r)return;fill({editId:r.id,f:{t:r.t,po:r.po,mi2:r.mi||'',tg:r.tg.join(', '),ing:r.ing,st:r.st}});go('neu')};
 $('dDel').onclick=()=>{const r=get(cur);if(!r)return;go('rezepte');del(r.id);toast('„'+r.t+'“ gelöscht.',()=>put(r))};
-$('dCopy').onclick=()=>{const r=get(cur);if(r)copy(`${r.t} (${r.po} Portionen)\n\nZutaten\n${r.ing}\n\nZubereitung${tmOn?' (Thermomix TM31)':''}\n${tmOn?r.st.split('\n').map(l=>[l,...tm31(l,r.ing,por/(+r.po||4)).map(x=>'→ '+tmLine(x))].join('\n')).join('\n'):r.st}`,'Rezept kopiert.')};
+$('dCopy').onclick=()=>{const r=get(cur);if(r)copy(`${r.t} (${r.pu?'einfache Menge':r.po+' Portionen'})\n\nZutaten\n${r.ing}\n\nZubereitung${tmOn?' (Thermomix TM31)':''}\n${tmOn?r.st.split('\n').map(l=>[l,...tm31(l,r.ing,por/(+r.po||4)).map(x=>'→ '+tmLine(x))].join('\n')).join('\n'):r.st}`,'Rezept kopiert.')};
 $('sf').onsubmit=e=>{e.preventDefault();addShop(splitIng($('sa').value).map(parseIng));$('sa').value=''};
 $('shop').onchange=e=>{const o=get(e.target.dataset.s);if(o)put({...o,done:e.target.checked})};
 $('sClr').onclick=()=>{const d=items().filter(s=>s.done);if(d.length){del(...d.map(s=>s.id));toast('Erledigte entfernt.',()=>put(...d))}else toast('Noch nichts abgehakt.')};
 $('sCopy').onclick=()=>copy(items().filter(s=>!s.done).map(s=>('- '+qty(s.a,s.u)+' '+s.n).replace('-  ','- ')).join('\n'),'Einkaufszettel kopiert.');
 $('ex').onclick=()=>put({id:uid(),k:'r',t:'Pfannkuchen (Beispiel)',po:4,mi:25,tg:['schnell','süß'],ing:'250 g Mehl\n3 Eier\n500 ml Milch\n1 Prise Salz\n2 EL Butter',st:'Mehl, Milch, Eier und Salz glatt verrühren.\nTeig 10 Minuten ruhen lassen.\nButter in der Pfanne erhitzen und die Pfannkuchen von beiden Seiten goldbraun backen.'});
-$('bOut').onclick=()=>copy(JSON.stringify(recs()),recs().length+' Rezepte kopiert.');
-$('bGo').onclick=()=>{try{const a=JSON.parse($('bIn').value).filter(r=>r&&typeof r.t=='string'&&/^[a-z0-9]+$/.test(r.id));if(!a.length)throw 0;put(...a.map(r=>({id:r.id,k:'r',t:r.t,po:+r.po||4,mi:+r.mi||0,tg:(Array.isArray(r.tg)?r.tg:[]).map(String),ing:String(r.ing??''),st:String(r.st??'')})));$('bIn').value='';toast(a.length+' Rezepte eingelesen.')}catch{toast('Das ist keine vollständige Sicherung. Kopiere den Text noch einmal komplett.')}};
+$('bOut').onclick=()=>copy(JSON.stringify(recs().filter(x=>x.at)),recs().filter(x=>x.at).length+' Rezepte kopiert.');
+$('bGo').onclick=()=>{try{const a=JSON.parse($('bIn').value).filter(r=>r&&typeof r.t=='string'&&/^[a-z0-9]+$/.test(r.id));if(!a.length)throw 0;put(...a.map(r=>({id:r.id,k:'r',...(r.pu?{pu:1}:{}),t:r.t,po:+r.po||4,mi:+r.mi||0,tg:(Array.isArray(r.tg)?r.tg:[]).map(String),ing:String(r.ing??''),st:String(r.st??'')})));$('bIn').value='';toast(a.length+' Rezepte eingelesen.')}catch{toast('Das ist keine vollständige Sicherung. Kopiere den Text noch einmal komplett.')}};
 addEventListener('hashchange',route);
 $('ePlate').innerHTML=plate({id:'leer'});
 const boot=d=>{try{d=d?.f?d:JSON.parse(localStorage.getItem('rz-draft'))}catch{d=null}if(d?.f){fill(d);if(d.open)go('neu')}route();where();connect()};
