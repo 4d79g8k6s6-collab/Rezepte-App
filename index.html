@@ -122,11 +122,16 @@ function splitIng(text){
       if(/[,;.!]$/.test(w)&&name&&!/^(ca|gr|pck)\.$/i.test(w))push()});push()}
   return out.filter(Boolean).map(s=>s[0].toUpperCase()+s.slice(1))
 }
+/* ohne Satzzeichen gesprochen: nach jeder abgeschlossenen Tätigkeit ein neuer Schritt */
+function bySteps(l){if(/[,.!:;]\s/.test(l)||/\b(wenn|sobald|bis|falls|damit)\b/i.test(l))return[l];
+  const ws=l.split(' '),o=[];let a=0;const act=i=>/en$/.test(ws[i])&&(isV(ws[i],'')||ws[i]=='lassen');
+  for(let i=1;i<ws.length-2;i++)if(act(i)&&i-a>=1&&!/^(und|oder|lassen)$/i.test(ws[i+1])&&!act(i+1)&&ws.some((_,j)=>j>i&&act(j))){o.push(ws.slice(a,i+1).join(' '));a=i+1}
+  o.push(ws.slice(a).join(' '));return o}
 const steps=s=>s.replace(/[,.]?\s*(?:und\s+)?(?:neuer|nächster|neue|nächste)\s+(?:schritt|zeile)[,.:]?\s*/gi,'\n').replace(/[,.]?\s*\bschritt\s+(?:\d+|eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)\b[,.:]?\s*/gi,'\n')
   .split('\n').flatMap(l=>{const o=[''];for(const w of l.trim().split(/\s+/)){const c=cl(w),last=o[o.length-1];
       if(last&&(/[a-zäöüß)]{3}[.!]$/i.test(last)||/^(dann|danach|anschließend|zuletzt|abschließend)$/.test(c)&&last.split(' ').length>2&&!/(wenn|sobald|bis|falls)\b[^.]*$/i.test(last)))o.push(w);
       else o[o.length-1]=(last+' '+w).trim()}
-    return o.map(x=>x.replace(/[\s,]+(?:und)?$/i,''))})
+    return o.flatMap(bySteps).map(x=>x.replace(/[\s,]+(?:und)?$/i,''))})
   .map(x=>x.trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1)).join('\n');
 const VERB=/(rühr|misch|meng|koch|köch|back|brat|brät|schneid|würfeln$|würfelt$|hacken$|schäl|erhitz|knet|gieß|streu|würz|schlag|püri|dünst|röst|schmelz|servier|heiz|garen$|ruhen|ziehen|hinzu|geben$|gebt$|gib$|gibst$|legen$|füllen$|roll|reiben$|wasch|anricht|streich|marinier|stellen$|tun$|machen$|formen$|kneten$|verteil|trennen$|quirl|drück|stampf|kühl|heb)/;
 const isV=(w,p)=>{const c=cl(w);return VERB.test(c)&&(/^[a-zäöü]/.test(w)||/[.!:]$/.test(p||''))&&!/^(klein|fein|frisch|vor)?(an|ab|auf|ein|aus)?ge(?!b)/.test(c)&&!/(end(e|er|es|en)|te[rs]?)$/.test(c)&&!food(c)};
@@ -149,8 +154,8 @@ function parseAll(s){
   s=s.replace(/(?:zubereitungszeit|arbeitszeit|kochzeit|dauer|dauert)\s*:?\s*(?:ist|sind|beträgt|ca\.?|circa|etwa|ungefähr)?\s*(\S+)\s+(minuten|minute|min|stunden|stunde)\b[,.]?/i,(_,n,u)=>{const m=mins(n,u);if(m==null)return _;r.mi=m;return' '});
   s=s.replace(/(?:(?:das\s+)?(?:ist|reicht|ergibt)\s+)?(?:für\s+)?(?:ca\.?\s+|etwa\s+)?(\S+)\s+(?:personen|person|portionen|leute)\b([,.]?)/i,(_,n,p)=>{const v=val(n);if(v==null)return _;r.po=v;return p+' '});
   s=s.replace(/\s+([,.])/g,'$1').replace(/\s+/g,' ').trim();
-  const MZ=/(?:\b(?:die|folgende|an|als)\s+)?\b(?:zutaten(?:liste)?|(?:du|man|ich|wir|ihr)\s+(?:brauchst|braucht|brauche|brauchen|benötigt|benötige|benötigen|nehme|nimmt|nehmen))\b(?:\s+(?:sind|dafür|dazu|wir|man|ich|du|folgendes))*[\s:,.]*/gi;
-  const MB=/(?:\b(?:die|zur|und)\s+)*\b(?:zubereitung|anleitung|zubereiten|vorgehensweise|so geht(?:'?s| es)|so wird(?:'?s| es) gemacht)\b(?:\s+(?:ist|geht so))*[\s:,.]*/gi;
+  const MZ=/(?:\b(?:die|folgende|an|als)\s+)?\b(?:zutaten(?:liste)?|(?:dafür\s+|dazu\s+)?(?:brauchen|benötigen|nehmen|brauche|benötige|nehme|braucht|brauchst|benötigt|nimmt)\s+(?:wir|ich|man|du|ihr)|(?:du|man|ich|wir|ihr)\s+(?:brauchst|braucht|brauche|brauchen|benötigt|benötige|benötigen|nehme|nimmt|nehmen))\b(?:\s+(?:sind|dafür|dazu|wir|man|ich|du|folgendes))*[\s:,.]*/gi;
+  const MB=/(?:\b(?:die|zur|und)\s+)*\b(?:zubereitung|(?:arbeits)?schritte(?=\s+(?:sind|lauten|wären)|\s*:)|anleitung|zubereiten|vorgehensweise|so geht(?:'?s| es)|so wird(?:'?s| es) gemacht)\b(?:\s+(?:ist|sind|lauten|wären|geht so))*[\s:,.]*/gi;
   let z=null,b=null,rest='',tail='';
   for(const m of s.matchAll(MB)){b=m;break}
   for(const m of s.matchAll(MZ)){if(b&&m.index>b.index&&/(^|\s)\d|gramm/i.test(s.slice(0,b.index)))break;
