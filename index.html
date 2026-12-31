@@ -276,6 +276,13 @@ function herd(st){const o=[];for(let l of st.split('\n').filter(Boolean)){
     if(/[a-zäöüß]{3}/i.test(l))o.push(l[0].toUpperCase()+l.slice(1))}
   return o.join('\n')}
 const isTm=r=>TMX.test(r.st);
+/* Rezepte aus älteren App-Versionen: Aufzählungspunkte, zerteilte Zutaten und mitgespeicherte Nummern aufräumen */
+function repair(r){const f={};
+  if(/[•●▪]/.test(r.ing)){const o=[];for(const l of r.ing.split('\n').map(tidy)){const k=o.length-1;if(k>=0&&(o[k].match(/\(/g)||[]).length>(o[k].match(/\)/g)||[]).length)o[k]+=' '+l[0]?.toLowerCase()+l.slice(1);else if(l)o.push(l)}
+    f.ing=cleanIng(o.map(l=>l.replace(/\s*&$/,'')).join('\n')).join('\n')}
+  const L=r.st.split('\n').filter(Boolean).map((l,i)=>(i?l:l.replace(/^im (?:tm ?\d+|thermomix(?: tm ?\d+)?)\s*:?\s*(?=\d{1,2}[.)]\s)/i,'')).replace(/\b(ggf|bzw|evtl|ca)\. (Den|Die|Das|Der|Dem)\b/g,(_,x,y)=>x+'. '+y.toLowerCase())),N=/^(\d{1,2})[.)]\s+(?=[A-ZÄÖÜ])/,n=L.map(l=>+(l.match(N)?.[1]||0)).filter(Boolean);
+  if(n.length>1&&n.every((v,i)=>!i||v>n[i-1])){const o=[];for(const l of L){if(N.test(l)||!o.length||/^(tipps?|hinweis)\b/i.test(l))o.push(l.replace(N,''));else o[o.length-1]+=' '+l}f.st=o.join('\n')}
+  return f.ing&&f.ing!=r.ing||f.st&&f.st!=r.st?f:null}
 /* was gerade angezeigt wird: Text, Einstellungen vorschlagen?, automatisch übertragen? */
 const version=(r,tm)=>r.pu?{st:r.st}:tm?(r.tms?{st:r.tms}:isTm(r)?{st:r.st}:{st:r.st,sug:true}):isTm(r)?{st:herd(r.st),auto:true}:{st:r.st};
 
@@ -296,7 +303,7 @@ function amounts(r,text,f){
       if(!c.length&&k=='gemues'){veg=true;return}
       if(c.some(isVeg))seenVeg=true;
       /* steht die Menge schon im Satz? */
-      let inl=false;for(let q=j-1,n=0;q>=0&&n<3;q--,n++){if(/\d|[½¼¾]/.test(W[q])||isQ(W[q])&&/^(ein|zwei|drei|vier|halb)/i.test(W[q])&&(q==j-1||cl(W[q+1]) in UNIT)){inl=!/^(sek|min|stufe|grad|°)/i.test(W[q+1]||'')&&!/stufe/i.test(W[q-1]||'');break}if(!(cl(W[q]) in UNIT)&&!/^[a-zäöü]+(e|er|es|en)$/.test(W[q])||/[,.;:]$/.test(W[q]))break}
+      let inl=false;for(let q=j-1,n=0;q>=0&&n<3;q--,n++){if(/\d[.):]$/.test(W[q]))break;if(/\d|[½¼¾]/.test(W[q])||isQ(W[q])&&/^(ein|zwei|drei|vier|halb)/i.test(W[q])&&(q==j-1||cl(W[q+1]) in UNIT)){inl=!/^(sek|min|stufe|grad|°)/i.test(W[q+1]||'')&&!/stufe/i.test(W[q-1]||'');break}if(!(cl(W[q]) in UNIT)&&!/^[a-zäöü]+(e|er|es|en)$/.test(W[q])||/[,.;:]$/.test(W[q]))break}
       c.forEach(i=>take(i,inl))});
     /* „Gemüse“ allein meint alle Gemüsesorten; stehen sie einzeln da, gelten nur diese */
     if(veg&&!seenVeg)I.forEach((x,i)=>isVeg(i)&&take(i,false));
@@ -620,7 +627,7 @@ let offFor='';
 const buyText=r=>{const n=r.ing.split('\n').filter(Boolean).length-off.size;$('toShop').textContent=n>0?n+(n==1?' Zutat':' Zutaten')+' auf den Einkaufszettel':'Auf den Einkaufszettel';$('toShop').disabled=n<1;$('selAll').textContent=n>0?'Auswahl aufheben':'Alle auswählen'};
 const rich=s=>esc(s).replace(/^([^:.\/]{3,55}):(?=\s)/,'<b>$1:</b>').replace(/\d[\d½–,-]*\s*(?:Sek|Min)\.?\s*\/[^.,;:()]*?(?:Teigstufe|Stufe\s*[\d½]+(?:[–-][\d½]+)?)/g,'<mark>$&</mark>');
 function detail(){
-  const r=get(cur);
+  const r=get(cur);{const f=r&&repair(r);if(f){tmFor=offFor='';put({...r,...f});return}}
   /* ein TM31-Rezept öffnet in seiner eigenen Fassung, sonst gilt die letzte Wahl */
   if(r&&tmFor!=r.id){tmFor=r.id;tmOn=!r.pu&&(isTm(r)||tmPref)}
   for(const b of $('tmB').children)b.setAttribute('aria-pressed',(b.dataset.tm=='1')==tmOn);const V=r?version(r,tmOn):{};$('tmN').hidden=!r||!tmOn&&!V.auto;
