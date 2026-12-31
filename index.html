@@ -33,7 +33,7 @@ input,textarea{width:100%;min-height:48px;border:2px solid var(--line);border-ra
 <main id="v-rezepte">
 <div class="top"><div class="w"><div class="row"><h1 class="grow">Meine Rezepte</h1><button id="goData">Sichern</button></div>
 <div class="row" style="flex-wrap:nowrap;margin-top:16px"><input id="q" type="search" placeholder="Name, Zutat oder Stichwort" aria-label="Rezepte suchen" class="grow"><button class="mic" data-mic="q" aria-label="Suche einsprechen"><svg><use href="#mi"/></svg></button></div>
-<div id="tags"></div></div></div>
+<button id="hCam" style="width:100%;margin-top:12px">Kochbuch fotografieren</button><div id="tags"></div></div></div>
 <div class="w"><p class="m" id="cnt" role="status">Rezepte werden geladen …</p><div id="list"></div>
 <div id="empty" hidden><div id="ePlate"></div><h2>Noch ist der Teller leer</h2><p>Tippe unten auf das große Mikrofon und erzähl dein erstes Rezept: Name, Zutaten, Zubereitung.</p><button id="ex">Beispielrezept anlegen</button></div></div>
 </main>
@@ -565,6 +565,7 @@ async function readPhotos(files,f){
     keep();toast(n<20?'Kaum Text erkannt. Bitte gerade und bei hellem Licht nochmal fotografieren.':conf<65?'Das Foto war schwer zu lesen. Bitte alles genau prüfen.':f=='all'&&!$('t').value?'Übernommen. Den Namen konnte ich nicht lesen, bitte eintragen und die Mengen prüfen.':'Übernommen. Bitte prüfen, vor allem die Mengen.');if(n>=20)$(f=='all'?'t':f).scrollIntoView({block:'center'})}
   catch(e){console.warn(e);toast(window.claude?'Das Fotografieren geht nur über den GitHub-Link, nicht in Claude.':'Texterkennung konnte nicht geladen werden. Prüfe das Internet und versuche es nochmal.')}
   camBusy=false;camSay('')}
+$('hCam').onclick=()=>{if(camBusy)return;stop();if(editId)drop();title();go('neu');camF='all';$('cf').click()};
 $('cf').onchange=e=>{const f=[...e.target.files];e.target.value='';readPhotos(f,camF)};
 
 /* ---------- Sprache ---------- */
