@@ -46,15 +46,16 @@ input,textarea{width:100%;min-height:48px;border:2px solid var(--line);border-ra
 input[type=checkbox]{flex:none;width:24px;height:24px;min-height:0;accent-color:var(--red);margin:0}
 #dSteps{padding-inline-start:28px;font-size:18px}#dSteps li{margin-bottom:14px;padding-inline-start:6px}#dSteps li::marker{font-weight:800;color:var(--red)}
 .tm{display:block;width:fit-content;max-width:100%;margin-top:8px;border:2px solid #111;border-radius:14px;background:var(--gold);color:#111;padding:5px 12px;font:600 15px/1.35 var(--mono);letter-spacing:-.02em}.tm.o{background:var(--holz)}.am{display:block;margin-top:5px;padding-inline-start:10px;border-inline-start:3px solid var(--gold);font-size:16px;font-weight:600;line-height:1.4}.tmh{display:block;margin-top:4px;font-size:15px;color:var(--mute)}
-.tmn{background:var(--soft);border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin:14px 0 0;font-size:15px}.wk{display:flex;gap:12px;align-items:center;min-height:48px;margin-top:8px}.seg{display:flex;margin-top:12px;border:2px solid #111;border-radius:99px;overflow:hidden;background:var(--holz)}.seg button{flex:1;border:0;border-radius:0;background:none}.seg button[aria-pressed=true]{background:var(--gold)}.seg button+button{border-inline-start:2px solid #111}
+.tmn{background:var(--soft);border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin:14px 0 0;font-size:15px}.algb{margin-top:22px;border:2px solid var(--line);border-radius:18px;padding:14px 16px}.algb h3{font-size:18px;margin-bottom:8px}.algb p{margin:6px 0}.algb button{margin-top:8px}.warn{background:#a3231a;color:#fff;border:2px solid #111;border-radius:18px;padding:14px 16px}.warn b{display:block;font-family:var(--mono);font-size:18px}.warn p{margin:4px 0 0}.cw{display:inline-block;background:#a3231a;color:#fff;border-radius:99px;padding:1px 10px;font-size:14px;font-weight:600;margin-top:5px}#ahL label{display:flex;gap:12px;align-items:center;min-height:46px;border-bottom:1px solid var(--line)}.wk{display:flex;gap:12px;align-items:center;min-height:48px;margin-top:8px}.seg{display:flex;margin-top:12px;border:2px solid #111;border-radius:99px;overflow:hidden;background:var(--holz)}.seg button{flex:1;border:0;border-radius:0;background:none}.seg button[aria-pressed=true]{background:var(--gold)}.seg button+button{border-inline-start:2px solid #111}
 mark{background:var(--gold);color:#111;border-radius:6px;padding:1px 5px;font-weight:600;-webkit-box-decoration-break:clone;box-decoration-break:clone}.chk{border:2px solid #111;border-radius:99px;background:var(--holz);color:#111;padding:1px 8px}#gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:18px}#gal button{flex:none;padding:0;width:min(82%,420px);aspect-ratio:4/3;border-radius:18px;overflow:hidden;scroll-snap-align:start;background:var(--holz)}#gal button:only-child{width:100%;max-width:560px}#gal img{width:100%;height:100%;object-fit:cover;display:block}.cols{display:grid;gap:28px}@media(min-width:760px){.cols{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
 .hero{display:flex;gap:18px;align-items:center}.hero svg{width:clamp(96px,26vw,170px);flex:none}
 </style>
 <main id="v-rezept" hidden>
 <div class="top"><div class="w"><button data-go="rezepte">Zurück</button><div class="hero" style="margin-top:14px"><div class="grow"><h1 id="dT"></h1><p id="dM" style="margin:8px 0 0"></p></div><div id="dP"></div></div></div></div>
+<div class="w" id="algW" role="alert" style="padding-bottom:0" hidden></div>
 <div class="w" id="gal" style="padding-bottom:0" hidden></div>
 <div class="w cols"><section><div class="row"><h2 class="grow">Zutaten</h2><button id="pm" aria-label="Weniger Portionen">−</button><b id="pn"></b><button id="pp" aria-label="Mehr Portionen">+</button></div>
-<ul id="dIng"></ul><button class="p" id="toShop" style="width:100%">Auf den Einkaufszettel</button><p class="m" style="margin:8px 0 10px">Hake an, was du einkaufen musst. „Alle auswählen“ lässt weg, was ihr immer da habt.</p><button id="selAll">Alle auswählen</button> <button data-da>Immer da: ändern</button></section>
+<ul id="dIng"></ul><button class="p" id="toShop" style="width:100%">Auf den Einkaufszettel</button><p class="m" style="margin:8px 0 10px">Hake an, was du einkaufen musst. „Alle auswählen“ lässt weg, was ihr immer da habt.</p><button id="selAll">Alle auswählen</button> <button data-da>Immer da: ändern</button><div id="algB" class="algb"></div></section>
 <section><div class="row"><h2 class="grow">Zubereitung</h2></div><div class="seg" id="tmB" role="group" aria-label="Fassung wählen"><button data-tm="0">Normal</button><button data-tm="1">Thermomix TM31</button></div><label class="wk" id="wkL" hidden><input type="checkbox" id="wk" role="switch"><span>Display beim Kochen anlassen</span></label><p class="tmn" id="tmN" hidden></p><ol id="dSteps"></ol><div class="tell" style="margin-top:26px"><h2>Nachgekocht?</h2><p>Halte fest, wie es geworden ist. Das Titelbild siehst du auch in der Liste.</p><button class="p" id="pAdd">Foto vom Essen hinzufügen</button><input type="file" id="pf" accept="image/*" multiple hidden></div><div class="row"><button id="dEdit">Bearbeiten</button><button id="dCopy">Als Text kopieren</button><button id="dDel">Löschen</button></div></section></div>
 </main>
 
@@ -101,6 +102,7 @@ nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:2px 
 <nav aria-label="Hauptmenü"><button data-go="rezepte">Rezepte</button><button class="mic" id="big" aria-label="Neues Rezept einsprechen"><svg><use href="#mi"/></svg></button><button data-go="einkauf">Einkauf <span id="sn"></span></button></nav>
 <style>dialog{width:min(440px,calc(100vw - 32px));border:2px solid #111;border-radius:22px;background:var(--bg);color:var(--ink);padding:20px;max-height:86vh;overflow:auto}dialog::backdrop{background:#000a}#mh ol{padding-inline-start:24px;margin:12px 0}#mh li{margin-bottom:8px}dialog button{width:100%;margin-top:10px}</style>
 <dialog id="pv" aria-label="Foto vom Essen"><img id="pvI" alt="" style="width:100%;border-radius:14px;display:block"><p class="m" id="pvD" style="margin-top:8px"></p><button class="p" id="pvC">Als Titelbild</button><button id="pvX">Schließen</button><button id="pvL">Foto löschen</button></dialog>
+<dialog id="ah" aria-labelledby="ahT"><h2 id="ahT">Das vertragen wir nicht</h2><p>Bei passenden Rezepten warnt die App dann deutlich. Die Auswahl bleibt auf diesem Handy.</p><div id="ahL"></div><button class="p" id="ahK">Speichern</button><button id="ahX">Abbrechen</button></dialog>
 <dialog id="dh" aria-labelledby="dhT"><h2 id="dhT">Immer da</h2><p>Diese Sachen lässt „Alle auswählen“ weg. Mit Komma trennen.</p><textarea id="dhI" rows="7" aria-label="Immer vorhandene Zutaten"></textarea><button class="p" id="dhK">Speichern</button><button id="dhX">Abbrechen</button></dialog>
 <dialog id="mh" aria-labelledby="mhT"><h2 id="mhT"></h2><div id="mhB"></div><button class="p" id="mhK">Mit der Tastatur diktieren</button><button id="mhR">Nochmal versuchen</button><button id="mhX">Schließen</button><p class="m" id="mhC" style="margin-top:12px;font-size:14px"></p></dialog>
 <div id="toast" role="status" hidden><span id="tm"></span><button id="tu" hidden>Rückgängig</button></div>
@@ -645,7 +647,7 @@ function draw(){
   const F=find();
   $('cnt').textContent=!R.length?(ready?'':'Rezepte werden geladen …'):F.length?(!R.some(x=>!(x.id in BASE))&&!$('q').value&&!tag?'Noch keine eigenen Rezepte. Tippe unten aufs Mikrofon oder fotografiere eine Kochbuchseite.':F.length==1?'1 Rezept':F.length+' Rezepte'):'Dazu gibt es noch kein Rezept in deiner Sammlung.';
   $('empty').hidden=!!R.length||!ready;
-  $('list').innerHTML=F.map(({r,hit},i)=>(r.id in BASE&&!$('q').value&&!tag&&!(F[i-1]?.r.id in BASE)?'<h2 class="sec">Thermomix-Basisrezepte</h2>':'')+`<button class="card" data-go="r-${esc(r.id)}">${plate(r)}<span><h2>${esc(r.t)}</h2><span class="m">${esc([hit||'',r.mi?r.mi+' Min.':'',hit?'':mainIng(r),r.tg.filter(x=>x!='basisrezept').join(', ')].filter(Boolean).join(' · ')||r.ing.split('\n').filter(Boolean).length+' Zutaten')}</span></span></button>`).join('');
+  $('list').innerHTML=F.map(({r,hit},i)=>(r.id in BASE&&!$('q').value&&!tag&&!(F[i-1]?.r.id in BASE)?'<h2 class="sec">Thermomix-Basisrezepte</h2>':'')+`<button class="card" data-go="r-${esc(r.id)}">${plate(r)}<span><h2>${esc(r.t)}</h2><span class="m">${esc([hit||'',r.mi?r.mi+' Min.':'',hit?'':mainIng(r),r.tg.filter(x=>x!='basisrezept').join(', ')].filter(Boolean).join(' · ')||r.ing.split('\n').filter(Boolean).length+' Zutaten')}</span>${(h=>h.length?`<br><span class="cw">${esc(h.map(x=>x.n+(x.a.length?'':'?')).join(', '))}</span>`:'')(algHit(r))}</span></button>`).join('');
   if(v.startsWith('r-'))detail();
   shop()
 }
@@ -653,6 +655,43 @@ function draw(){
 const noQty=l=>/^(Prisen?|Bund|EL|TL|g|ml|kg|Dosen?|Zehen?|Päckchen|Becher|Tassen?|Stangen?|Würfel|Scheiben?)\s+[A-ZÄÖÜ]/.test(l);
 const wrongTm=l=>[...l.matchAll(/(\d+)\s*Min\.?\s*\//g)].some(m=>+m[1]>99)||[...l.matchAll(/Stufe\s*(\d+)/g)].some(m=>+m[1]>10)||[...l.matchAll(/\/\s*(\d{2,3})\s*°/g)].some(m=>+m[1]>120);
 const gap=l=>wrongTm(l)||/(^|[a-zäöüß]\s+)(Min|Sek)\.?\s*\/|\/\s*Stufe(?!\s*[\d½])(?=\s+[a-zäöü]|[.,]|$)|\/\s*$/.test(l)&&/Stufe|Varoma|Sek|Min/.test(l)||/(^|\s)\d+ \d+ (?!x\b)[a-zäöüß]/.test(l);
+/* ---------- Unverträglichkeiten: [Name, enthält, enthält oft (Packung prüfen)] – lieber einmal zu viel warnen ---------- */
+const ALG=[
+['Gluten',/(weizen|dinkel|roggen|gerste|grünkern|emmer|einkorn|hafer|grieß|couscous|bulgur|seitan|(^|\s)malz|bier\b|brot|brötchen|semmel|baguette|toast|brezel|croissant|paniermehl|panko|brösel|nudel|spaghetti|pasta|penne|tagliatelle|makkaroni|fusilli|lasagne|spätzle|maultasche|gnocchi|knödel|blätterteig|pizzateig|strudelteig|filoteig|hefeteig|mürbeteig|keks|biskuit|zwieback|tortilla|wrap|mehl|sojasauce|sojasoße)/,/brühe|bratensoße|soßenbinder|tamari|wurst|würstchen|frikadelle|fischstäbchen|gewürzmischung|müsli|pommes|schokolade/],
+['Milch und Laktose',/milch(?!reis)|butter|sahne|rahm|käse|quark|joghurt|jogurt|schmand|crème|creme fraiche|mascarpone|ricotta|mozzarella|parmesan|gouda|feta|emmentaler|cheddar|camembert|gorgonzola|pecorino|kefir|molke|skyr|ghee|topfen|vanilleeis|sahneeis|pudding/,/schokolade|margarine|wurst|würstchen|brot|brötchen|semmel|brühe|chips|pesto|blätterteig|keks|püree|nougat|nutella|(^|[^r])eis\b/],
+['Ei',/(^|[^a-zäöüß])(ei|eier|eiern|eiweiß|eigelb|eischnee|eierlikör|eiernudeln?|spiegelei\w*|rührei\w*)(?![a-zäöüß])|mayonnaise|remoulade|aioli|hollandaise|spätzle|baiser|biskuit|omelett/,/nudel|pasta|tagliatelle|gnocchi|knödel|brioche|keks|panade|frikadelle|waffel|spaghetti|(^|[^r])eis\b/],
+['Nüsse',/(haselnuss|haselnüsse|walnuss|walnüsse|mandel|cashew|pistazie|pekan|paranuss|paranüsse|macadamia|(^|\s)nüsse|(^|\s)nuss|marzipan|nougat|nutella|pesto|nussmus|studentenfutter)/,/schokolade|müsli|keks|kuchen|(^|[^r])eis\b/],
+['Erdnüsse',/erdnuss|erdnüsse|satay/,/schokolade|müsli|nussmischung/],
+['Soja',/soja|tofu|tempeh|miso|edamame|tamari|teriyaki/,/margarine|schokolade|brühe|vegan\w*/],
+['Fisch',/(^|[^a-z])(\w*fisch\w*|lachs|\w*lachs|forelle|kabeljau|sardelle|sardine|anchovis|hering|makrele|dorade|zander|scholle|matjes|kaviar)|fischsauce|fischsoße/,/worcester|caesar|surimi/],
+['Krebs- und Weichtiere',/garnele|shrimp|scampi|krabbe|krebs|hummer|languste|muschel|tintenfisch|calamari|austern(?!pilz|seitling)|schnecke|surimi/,/fischfond|paella/],
+['Sellerie',/sellerie/,/brühe|suppengrün|fond|gewürzmischung|wurst|würstchen|bratensoße|suppenwürfel/],
+['Senf',/senf/,/mayonnaise|remoulade|currypulver|dressing|wurst|würstchen|gewürzmischung|hollandaise/],
+['Sesam',/sesam|tahin/,/hummus|brötchen|knäckebrot|burger/],
+['Sulfite',/(^|[^h])wein(?!essig|traube|blatt|blätter|stein|brand)|sekt|rosine|trockenobst|getrocknete (aprikose|pflaume|feige)|dörr/,/essig|balsamico|traubensaft|zitronensaft|kartoffelpüree/],
+['Lupinen',/lupine/,/glutenfrei\w*/]];
+/* Ausdrücke, die nur so klingen, vor der Suche entfernen */
+const algClean=(l,n)=>{let t=l.toLowerCase().replace(/muskatnuss|kokosnuss|kokosmilch|kokosbutter|kakaobutter|buchweizen\w*|(reis|mais|kartoffel|mandel|kokos|kichererbsen|buchweizen|linsen)mehl|butternut\w*|buttersalat|eisberg\w*/g,m=>/mandelmehl/.test(m)&&n=='Nüsse'?m:' ');
+  if(n=='Milch und Laktose')t=t.replace(/erdnussbutter|nussbutter|(hafer|soja|mandel|reis|cashew|dinkel|erbsen)(milch|drink|sahne|joghurt|cuisine)/g,' ').replace(/(vegane?[rsnm]?|pflanzliche?[rsnm]?)\s+\S+/g,' ');
+  if(n=='Ei')t=t.replace(/glasnudeln?|reisnudeln?/g,' ').replace(/(vegane?[rsnm]?)\s+\S+/g,' ');
+  if(n=='Gluten')t=t.replace(/glutenfreie?[rsnm]?\s+\S+|glasnudeln?|reisnudeln?|reisbandnudeln?/g,' ');
+  return t};
+const shortN=l=>parts(l).name.replace(/\s*[,(].*$/,'').trim()||l;
+function allergens(r){const I=r.ing.split('\n').filter(Boolean),low=r.ing.toLowerCase();
+  /* was nur in den Schritten steht, zählt auch */
+  const extra=[...new Set((r.st+' '+(r.tms||'')).split(/[^A-Za-zÄÖÜäöüß]+/).filter(w=>/^[A-ZÄÖÜ]/.test(w)&&w.length>1))].filter(w=>!low.includes(w.toLowerCase().replace(/(en|n|e|s)$/,'')));
+  const src=[...I.map(l=>[l,shortN(l)]),...extra.map(w=>[w,w])],out=[];
+  for(const[n,yes,may]of ALG){const a=[],b=[];for(const[l,t]of src){const c=algClean(l,n);if(yes.test(c))a.push(t);else if(may.test(c))b.push(t)}
+    if(a.length||b.length)out.push({n,a:[...new Set(a)],b:[...new Set(b)]})}
+  return out}
+let myAlg=[];try{myAlg=JSON.parse(localStorage.getItem('rz-nv')||'[]')}catch{}
+const algHit=r=>myAlg.length?allergens(r).filter(x=>myAlg.includes(x.n)):[];
+function algShow(r){const A=allergens(r),y=A.filter(x=>x.a.length),m=A.filter(x=>x.b.length),H=A.filter(x=>myAlg.includes(x.n)),hy=H.filter(x=>x.a.length),hm=H.filter(x=>!x.a.length);
+  $('algW').hidden=!H.length;$('algW').innerHTML=H.length?'<div class="warn">'+hy.map(x=>`<b>Achtung: ${esc(x.n)}</b><p>Steckt in: ${esc(x.a.join(', '))}</p>`).join('')+hm.map(x=>`<b>${esc(x.n)}: bitte prüfen</b><p>Kann enthalten sein in: ${esc(x.b.join(', '))}</p>`).join('')+'</div>':'';
+  $('algB').innerHTML='<h3>Unverträglichkeiten</h3>'+(y.length?y.map(x=>`<p><b>${esc(x.n)}:</b> ${esc(x.a.join(', '))}</p>`).join(''):'<p>In den Zutaten keinen der üblichen Auslöser erkannt.</p>')+(m.length?'<p class="m">Kann enthalten sein, Packung prüfen:</p>'+[...new Set(m.flatMap(x=>x.b))].map(z=>`<p class="m">${esc(z)}: ${esc(m.filter(x=>x.b.includes(z)).map(x=>x.n).join(', '))}</p>`).join(''):'')+'<p class="m" style="font-size:15px">Automatisch erkannt und nicht vollständig. Bei Allergien immer die Zutaten und Packungen selbst prüfen.</p><button data-nv>Das vertragen wir nicht</button>'}
+$('ahX').onclick=()=>$('ah').close();
+$('ahK').onclick=()=>{myAlg=[...$('ahL').querySelectorAll('input:checked')].map(x=>x.value);try{localStorage.setItem('rz-nv',JSON.stringify(myAlg))}catch{}$('ah').close();draw();toast(myAlg.length?'Gespeichert. Ich warne bei: '+myAlg.join(', '):'Gespeichert, keine Warnungen.')};
+
 /* ---------- Grundvorrat: wird beim Einkauf von selbst abgewählt ---------- */
 const DA='Wasser, Salz, Pfeffer, Zucker, Öl, Essig, Paprikapulver, Currypulver, Zimt, Muskat, Oregano, Kümmel';
 let daT=DA;try{daT=localStorage.getItem('rz-da')??DA}catch{}
@@ -672,7 +711,7 @@ function detail(){
   $('tmB').hidden=!!r?.pu;
   if(r&&tmOn&&!r.pu){const g=tmFill(r.ing,por/(+r.po||4));$('tmN').innerHTML=(g>1800?`<b>Zu viel für einen Durchgang:</b> grob geschätzt ${(g/1000).toFixed(1).replace('.',',')} kg. In den TM31 passen beim Kochen etwa 1,8 Liter. Weniger Portionen wählen oder aufteilen.<br>`:'')+(V.sug?'Zerkleinern, Schlagen und Kneten nach TM31-Handbuch, der Rest sind Richtwerte. Heißes nur langsam hochdrehen und die Max-Markierung beachten.':'');$('tmN').hidden=!$('tmN').textContent}
   if(!r){$('dT').textContent=ready?'Rezept nicht gefunden':'Lädt …';$('dIng').innerHTML=$('dSteps').innerHTML=$('dM').textContent='';return}
-  const f=por/(+r.po||4);$('dT').textContent=r.t;$('dM').textContent=[r.mi?r.mi+' Minuten':'',r.tg.join(', ')].filter(Boolean).join(' · ');$('dP').innerHTML=plate(r);gallery(r);$('pn').textContent=r.pu?num(por)+'× Menge':por+(por==1?' Portion':' Portionen');
+  const f=por/(+r.po||4);$('dT').textContent=r.t;$('dM').textContent=[r.mi?r.mi+' Minuten':'',r.tg.join(', ')].filter(Boolean).join(' · ');$('dP').innerHTML=plate(r);gallery(r);algShow(r);$('pn').textContent=r.pu?num(por)+'× Menge':por+(por==1?' Portion':' Portionen');
   if(offFor!=r.id+r.ing){offFor=r.id+r.ing;off.clear();r.ing.split('\n').filter(Boolean).forEach((l,i)=>off.add(i))}buyText(r);
   $('dIng').innerHTML=r.ing.split('\n').filter(Boolean).map((l,i)=>{const p=parseIng(l),da=always(p.n);return`<li><label class="${da?'da':''}"><input type="checkbox" data-i="${i}" ${off.has(i)?'':'checked'}><b>${esc(amt(p,f))}</b><span>${esc(p.n)}${da?'<small>immer da</small>':''}${noQty(l)&&!da?'<small class="chk">Menge fehlt</small>':''}</span></label></li>`}).join('');
   const AM=amounts(r,V.st,f);
@@ -889,7 +928,7 @@ $('big').onclick=()=>{if(ses?.f=='all')return stop();if(location.hash!='#neu'){i
 
 /* ---------- Klicks ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.go)go(d.go);if(d.mic)mic(d.mic);if(d.pic)pShow(d.pic);if('da'in d){$('dhI').value=daT;$('dh').showModal()}if(d.cam&&!camBusy){stop();camF=d.cam;$('cf').click()}
+  if(d.go)go(d.go);if(d.mic)mic(d.mic);if(d.pic)pShow(d.pic);if('nv'in d){$('ahL').innerHTML=ALG.map(([n])=>`<label><input type="checkbox" value="${n}" ${myAlg.includes(n)?'checked':''}><span>${n}</span></label>`).join('');$('ah').showModal()}if('da'in d){$('dhI').value=daT;$('dh').showModal()}if(d.cam&&!camBusy){stop();camF=d.cam;$('cf').click()}
   if('tag'in d){tag=tag==d.tag?'':d.tag;draw()}
   if(d.x){const o=get(d.x);del(d.x);toast(o.n+' entfernt.',()=>put(o))}});
 $('q').oninput=draw;$('goData').onclick=()=>go('daten');
