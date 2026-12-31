@@ -1,23 +1,24 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Meine Rezepte</title>
-<meta name="claude:search" content="Eine Rezepte-App fürs Handy für die eigene Rezeptsammlung. Man spricht oder tippt Rezepte ein, durchsucht sie per Stichwort oder Stimme, rechnet Portionen um und setzt Zutaten auf einen Einkaufszettel zum Abhaken. Gelb und Tomatenrot, mit kleinen gezeichneten Tellern. Auch: digitales Kochbuch, Rezeptdatenbank, Einkaufsliste.">
+<meta name="claude:search" content="Eine Rezepte-App fürs Handy für die eigene Rezeptsammlung. Man spricht oder tippt Rezepte ein, durchsucht sie per Stichwort oder Stimme, rechnet Portionen um und setzt Zutaten auf einen Einkaufszettel zum Abhaken. Senfgelb, Holzbeige und Schwarz mit Schreibmaschinenschrift und kleinen gezeichneten Tellern. Auch: digitales Kochbuch, Rezeptdatenbank, Einkaufsliste.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rezepte">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;800&family=Figtree:wght@400;600&display=swap">
+<meta name="theme-color" content="#e5ae21"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rezepte">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0f0c);--ink:light-dark(#2b120c,#ffeede);--top:light-dark(#ffd23f,#5a1a10);--red:light-dark(#d42a14,#ff6a4d);--on:light-dark(#fff,#240a05);--soft:light-dark(#fff3c4,#331a14);--mute:light-dark(#74524a,#d3ab9e);--line:light-dark(#ecd9d2,#4c2b23)}
+:root{color-scheme:light dark;--gold:#e5ae21;--holz:#e6d3b5;--bg:light-dark(#fff,#171411);--ink:light-dark(#111,#f6ead6);--top:#e5ae21;--red:light-dark(#111,#e5ae21);--on:light-dark(#fff,#111);--soft:light-dark(#fbefd6,#2a241c);--mute:light-dark(#645a4b,#bfae93);--line:light-dark(#dccdb2,#463c2e);--mono:'IBM Plex Mono',ui-monospace,Menlo,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:120px}
-h1,h2,h3{font-family:Gabarito,Figtree,sans-serif;line-height:1.05;margin:0;overflow-wrap:anywhere}h1{font-size:clamp(32px,8vw,48px);font-weight:800}h2{font-size:23px;font-weight:800}
-button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;border-radius:12px;background:var(--soft);padding:8px 16px;font-weight:600}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.01em;overflow-x:clip;padding-bottom:120px}
+h1,h2,h3{font-family:var(--mono);line-height:1.05;margin:0;overflow-wrap:break-word;hyphens:auto;font-weight:600;letter-spacing:-.04em}h1{font-size:clamp(34px,10.5vw,68px);letter-spacing:-.07em;line-height:.95}h2{font-size:23px}#dT{font-size:clamp(28px,8.4vw,60px)}.card h2{font-size:20px}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:2px solid #111;border-radius:99px;background:var(--holz);color:#111;padding:6px 16px;font:500 14px/1.2 var(--mono);letter-spacing:.02em;text-transform:uppercase}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
-button.p{background:var(--red);color:var(--on)}
-input,textarea{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 14px}textarea{display:block;resize:vertical;line-height:1.5}
+button.p{background:var(--gold);color:#111}
+.top{color:#111;--ink:#111;--bg:#fff;--line:#111;--red:#111;--mute:#3d2f0a}
+input,textarea{width:100%;min-height:48px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:10px 14px}.top input{border-radius:99px;padding-inline:18px}textarea{display:block;resize:vertical;line-height:1.5}
 .w{max-width:960px;margin:auto;padding:22px 18px}.top{background:var(--top)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}.m{color:var(--mute);margin:0}
-.mic{flex:none;width:48px;height:48px;padding:0;border-radius:50%;background:var(--red);color:var(--on);display:grid;place-items:center}.mic svg{width:24px;height:24px}
-.mic.on{animation:pu 1.2s infinite}@keyframes pu{0%{box-shadow:0 0 0 0 var(--red)}100%{box-shadow:0 0 0 16px transparent}}
+.mic{flex:none;width:48px;height:48px;padding:0;border-radius:50%;background:var(--gold);color:#111;display:grid;place-items:center}.mic svg{width:24px;height:24px}.top .mic{background:#111;color:var(--gold)}
+.mic.on{background:var(--ink);color:var(--bg);animation:pu 1.2s infinite}@keyframes pu{0%{box-shadow:0 0 0 0 var(--red)}100%{box-shadow:0 0 0 16px transparent}}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.mic.on{outline:4px solid var(--ink)}}
 </style></head><body>
@@ -25,8 +26,8 @@ input,textarea{width:100%;min-height:48px;border:2px solid var(--line);border-ra
 
 <style>
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:4px 24px}
-.card{display:flex;gap:16px;align-items:center;text-align:start;background:none;border-radius:0;border-bottom:2px solid var(--line);padding:14px 0;width:100%;font-weight:400}.card svg{flex:none;width:84px}.card h2{margin-bottom:5px}
-#tags{display:flex;gap:8px;overflow-x:auto;padding-top:14px}#tags:empty{display:none}#tags button{flex:none;background:var(--bg)}#tags button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.card{display:flex;gap:16px;align-items:center;text-align:start;background:none;color:var(--ink);border:0;border-radius:0;border-bottom:2px solid var(--line);padding:14px 0;width:100%;font:400 16px/1.4 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.01em;text-transform:none}.card svg{flex:none;width:84px}.card h2{margin-bottom:5px}
+#tags{display:flex;gap:8px;overflow-x:auto;padding-top:14px}#tags:empty{display:none}#tags button{flex:none;background:var(--bg)}#tags button[aria-pressed=true]{background:#111;color:var(--gold)}
 #empty{text-align:center;padding:12px 0}#empty svg{width:min(260px,70vw)}#empty p{max-width:38ch;margin:10px auto 18px}
 </style>
 <main id="v-rezepte">
@@ -34,7 +35,7 @@ input,textarea{width:100%;min-height:48px;border:2px solid var(--line);border-ra
 <div class="row" style="flex-wrap:nowrap;margin-top:16px"><input id="q" type="search" placeholder="Name, Zutat oder Stichwort" aria-label="Rezepte suchen" class="grow"><button class="mic" data-mic="q" aria-label="Suche einsprechen"><svg><use href="#mi"/></svg></button></div>
 <div id="tags"></div></div></div>
 <div class="w"><p class="m" id="cnt" role="status">Rezepte werden geladen …</p><div id="list"></div>
-<div id="empty" hidden><div id="ePlate"></div><h2>Noch ist der Teller leer</h2><p>Tippe unten auf das rote Mikrofon und erzähl dein erstes Rezept: Name, Zutaten, Zubereitung.</p><button id="ex">Beispielrezept anlegen</button></div></div>
+<div id="empty" hidden><div id="ePlate"></div><h2>Noch ist der Teller leer</h2><p>Tippe unten auf das große Mikrofon und erzähl dein erstes Rezept: Name, Zutaten, Zubereitung.</p><button id="ex">Beispielrezept anlegen</button></div></div>
 </main>
 
 <style>
@@ -52,7 +53,7 @@ input[type=checkbox]{flex:none;width:24px;height:24px;min-height:0;accent-color:
 </main>
 
 <style>
-.tell{background:var(--soft);border-radius:18px;padding:18px;margin-bottom:26px}.tell p{margin:6px 0 12px}
+.tell{background:var(--soft);border:2px solid var(--line);border-radius:22px;padding:18px;margin-bottom:26px}.tell p{margin:6px 0 12px}
 .f{margin-bottom:20px}.f label{font-weight:600;display:block}.f .row{margin-bottom:6px;flex-wrap:nowrap}.three{display:grid;grid-template-columns:1fr 1fr;gap:12px}.three .f:last-child{grid-column:1/-1}
 </style>
 <main id="v-neu" hidden>
@@ -70,7 +71,7 @@ input[type=checkbox]{flex:none;width:24px;height:24px;min-height:0;accent-color:
 </main>
 
 <style>
-#shop h3{font-size:18px;margin:22px 0 4px;color:var(--red)}.it{display:flex;align-items:center;border-bottom:1px solid var(--line)}.it label{flex:1;display:flex;gap:14px;align-items:center;min-height:52px;font-size:18px}.it b{margin-inline-start:auto}.it.done label{text-decoration:line-through;color:var(--mute)}.it button{background:none;padding:8px 12px;font-size:20px}
+#shop h3{font-size:18px;margin:22px 0 4px;color:var(--red)}.it{display:flex;align-items:center;border-bottom:1px solid var(--line)}.it label{flex:1;display:flex;gap:14px;align-items:center;min-height:52px;font-size:18px}.it b{margin-inline-start:auto}.it.done label{text-decoration:line-through;color:var(--mute)}.it button{background:none;border:0;color:var(--ink);padding:8px 12px;font-size:20px}
 </style>
 <main id="v-einkauf" hidden>
 <div class="top"><div class="w"><h1>Einkaufszettel</h1><form id="sf" class="row" style="flex-wrap:nowrap;margin-top:16px"><input id="sa" class="grow" placeholder="Milch, 6 Eier, 500 g Mehl" aria-label="Zum Einkaufszettel hinzufügen"><button class="p" aria-label="Hinzufügen">+</button><button type="button" class="mic" data-mic="sa" aria-label="Einkauf einsprechen"><svg><use href="#mi"/></svg></button></form></div></div>
@@ -83,8 +84,8 @@ input[type=checkbox]{flex:none;width:24px;height:24px;min-height:0;accent-color:
 </main>
 
 <style>
-nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:2px solid var(--line);display:flex;justify-content:center;align-items:center;gap:14px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}nav button{flex:1;max-width:170px;background:none}nav button[aria-current=page]{color:var(--red)}nav .mic{flex:none;width:68px;height:68px;margin-top:-32px;background:var(--red);color:var(--on);border:4px solid var(--bg)}nav .mic svg{width:32px;height:32px}
-#toast{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:112px;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;display:flex;gap:12px;align-items:center}#toast button{background:none;color:inherit;text-decoration:underline;padding:4px}
+nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:2px solid var(--line);display:flex;justify-content:center;align-items:center;gap:14px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}nav button{flex:1;max-width:170px;background:none;border:0;color:var(--ink)}nav button[aria-current=page]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px;text-decoration-color:var(--gold)}nav .mic{flex:none;width:68px;height:68px;margin-top:-32px;background:var(--gold);color:#111;border:2px solid #111;box-shadow:0 0 0 4px var(--bg)}nav .mic.on{background:#111;color:var(--gold)}nav .mic svg{width:32px;height:32px}
+#toast{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:112px;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;display:flex;gap:12px;align-items:center}#toast button{background:none;border:0;color:inherit;text-decoration:underline;padding:4px}
 </style>
 <nav aria-label="Hauptmenü"><button data-go="rezepte">Rezepte</button><button class="mic" id="big" aria-label="Neues Rezept einsprechen"><svg><use href="#mi"/></svg></button><button data-go="einkauf">Einkauf <span id="sn"></span></button></nav>
 <div id="toast" role="status" hidden><span id="tm"></span><button id="tu" hidden>Rückgängig</button></div>
@@ -276,7 +277,7 @@ function plate(r){
   let cs=[...new Set((r.ing||'').split('\n').map(l=>food(l)?.[1]).filter(Boolean))];if(!cs.length)cs=['#e2321b','#ffc21a','#4c9a2a'];
   let o='';for(let i=0;i<13;i++){const c=cs[i%cs.length],a=i*2.4,d=i?6+i*1.65:0,x=60+Math.cos(a)*d,y=60+Math.sin(a)*d,s=7+rnd()*5;
     o+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(rnd()*180)|0})"><ellipse cx="1" cy="2" rx="${s}" ry="${s*.8}" fill="#2b120c" opacity=".22"/><ellipse rx="${s}" ry="${s*.78}" fill="${c}"/><ellipse cx="-2" cy="-2" rx="${s*.4}" ry="${s*.22}" fill="#fff" opacity=".4"/></g>`}
-  return`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="62" cy="64" r="54" fill="#2b120c" opacity=".16"/><circle cx="60" cy="60" r="54" fill="#fff"/><circle cx="60" cy="60" r="53" fill="none" stroke="#d42a14" stroke-width="2"/><circle cx="60" cy="60" r="39" fill="#f6ebe4"/>${r.id=='leer'?'':o}</svg>`
+  return`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="57" fill="#e6d3b5" stroke="#111" stroke-width="1.6"/><circle cx="60" cy="60" r="42" fill="#fff" stroke="#111" stroke-width="1.2"/>${r.id=='leer'?'':o}</svg>`
 }
 
 /* ---------- Speichern: Warteschlange im Browser, dauerhaft in der Datenbank ---------- */
