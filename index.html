@@ -288,6 +288,7 @@ function repair(r){const f={};
     f.ing=cleanIng(o.map(l=>l.replace(/\s*&$/,'')).join('\n')).join('\n')}
   const L=r.st.split('\n').filter(Boolean).map((l,i)=>(i?l:l.replace(/^im (?:tm ?\d+|thermomix(?: tm ?\d+)?)\s*:?\s*(?=\d{1,2}[.)]\s)/i,'')).replace(/\b(ggf|bzw|evtl|ca)\. (Den|Die|Das|Der|Dem)\b/g,(_,x,y)=>x+'. '+y.toLowerCase())),N=/^(\d{1,2})[.)]\s+(?=[A-ZÄÖÜ])/,n=L.map(l=>+(l.match(N)?.[1]||0)).filter(Boolean);
   if(n.length>1&&n.every((v,i)=>!i||v>n[i-1])){const o=[];for(const l of L){if(N.test(l)||!o.length||/^(tipps?|hinweis)\b/i.test(l))o.push(l.replace(N,''));else o[o.length-1]+=' '+l}f.st=o.join('\n')}
+  {const a=f.st??r.st,b=frac(a);if(b!=a)f.st=b;const c=f.ing??r.ing,d=c.split('\n').map(frac).join('\n');if(d!=c)f.ing=d}
   return f.ing&&f.ing!=r.ing||f.st&&f.st!=r.st?f:null}
 /* was gerade angezeigt wird: Text, Einstellungen vorschlagen?, automatisch übertragen? */
 const version=(r,tm)=>r.pu?{st:r.st}:tm?(r.tms?{st:r.tms}:isTm(r)?{st:r.st}:{st:r.st,sug:true}):isTm(r)?{st:herd(r.st),auto:true}:{st:r.st};
@@ -650,7 +651,8 @@ function draw(){
 }
 /* Einheit ohne Zahl oder Thermomix-Angabe mit Lücke: lieber nachfragen als raten */
 const noQty=l=>/^(Prisen?|Bund|EL|TL|g|ml|kg|Dosen?|Zehen?|Päckchen|Becher|Tassen?|Stangen?|Würfel|Scheiben?)\s+[A-ZÄÖÜ]/.test(l);
-const gap=l=>/(^|[a-zäöüß]\s+)(Min|Sek)\.?\s*\/|\/\s*Stufe(?!\s*[\d½])(?=\s+[a-zäöü]|[.,]|$)|\/\s*$/.test(l)&&/Stufe|Varoma|Sek|Min/.test(l)||/(^|\s)\d+ \d+ (?!x\b)[a-zäöüß]/.test(l);
+const wrongTm=l=>[...l.matchAll(/(\d+)\s*Min\.?\s*\//g)].some(m=>+m[1]>99)||[...l.matchAll(/Stufe\s*(\d+)/g)].some(m=>+m[1]>10)||[...l.matchAll(/\/\s*(\d{2,3})\s*°/g)].some(m=>+m[1]>120);
+const gap=l=>wrongTm(l)||/(^|[a-zäöüß]\s+)(Min|Sek)\.?\s*\/|\/\s*Stufe(?!\s*[\d½])(?=\s+[a-zäöü]|[.,]|$)|\/\s*$/.test(l)&&/Stufe|Varoma|Sek|Min/.test(l)||/(^|\s)\d+ \d+ (?!x\b)[a-zäöüß]/.test(l);
 /* ---------- Grundvorrat: wird beim Einkauf von selbst abgewählt ---------- */
 const DA='Wasser, Salz, Pfeffer, Zucker, Öl, Essig, Paprikapulver, Currypulver, Zimt, Muskat, Oregano, Kümmel';
 let daT=DA;try{daT=localStorage.getItem('rz-da')??DA}catch{}
@@ -674,7 +676,7 @@ function detail(){
   if(offFor!=r.id+r.ing){offFor=r.id+r.ing;off.clear();r.ing.split('\n').filter(Boolean).forEach((l,i)=>off.add(i))}buyText(r);
   $('dIng').innerHTML=r.ing.split('\n').filter(Boolean).map((l,i)=>{const p=parseIng(l),da=always(p.n);return`<li><label class="${da?'da':''}"><input type="checkbox" data-i="${i}" ${off.has(i)?'':'checked'}><b>${esc(amt(p,f))}</b><span>${esc(p.n)}${da?'<small>immer da</small>':''}${noQty(l)&&!da?'<small class="chk">Menge fehlt</small>':''}</span></label></li>`}).join('');
   const AM=amounts(r,V.st,f);
-  $('dSteps').innerHTML=V.st.split('\n').filter(Boolean).map((s,ix)=>{const al=amLine(AM[ix],s),am=al?`<span class="am">${esc(al)}</span>`:'';const m=s.match(/^(.*?):\s*((?:ca\. )?[\d½–]+ (?:Sek|Min)\. \/ [^:]*?Stufe [\d½–]+)(?:\.\s*(.+))?\.?$/);if(!V.auto&&gap(s))return`<li>${esc(s)}${am}<span class="tm o">Angabe unvollständig: im Buch nachsehen</span></li>`;return m?`<li>${esc(m[1])}${am}<span class="tm">${esc(m[2])}</span>${m[3]?`<span class="tmh">${esc(m[3])}</span>`:''}</li>`:`<li>${rich(s)}${am}${V.sug?tm31(s,r.ing,por/(+r.po||4)).map(x=>`<span class="tm${x.o?' o':''}">${esc(x.s)}</span>${x.h?`<span class="tmh">${esc(x.h)}</span>`:''}`).join(''):''}</li>`}).join('')||'<p class="m">Noch keine Schritte eingetragen.</p>'
+  $('dSteps').innerHTML=V.st.split('\n').filter(Boolean).map((s,ix)=>{const al=amLine(AM[ix],s),am=al?`<span class="am">${esc(al)}</span>`:'';const m=s.match(/^(.*?):\s*((?:ca\. )?[\d½–]+ (?:Sek|Min)\. \/ [^:]*?Stufe [\d½–]+)(?:\.\s*(.+))?\.?$/);if(!V.auto&&gap(s))return`<li>${esc(s)}${am}<span class="tm o">${wrongTm(s)?'Diese Einstellung gibt es am TM31 nicht: im Buch nachsehen':/\/\s*Stufe(?!\s*[\d½])/.test(s)?'Stufe fehlt: im Buch nachsehen. Die Ähre steht für Teigstufe.':'Angabe unvollständig: im Buch nachsehen'}</span></li>`;return m?`<li>${esc(m[1])}${am}<span class="tm">${esc(m[2])}</span>${m[3]?`<span class="tmh">${esc(m[3])}</span>`:''}</li>`:`<li>${rich(s)}${am}${V.sug?tm31(s,r.ing,por/(+r.po||4)).map(x=>`<span class="tm${x.o?' o':''}">${esc(x.s)}</span>${x.h?`<span class="tmh">${esc(x.h)}</span>`:''}`).join(''):''}</li>`}).join('')||'<p class="m">Noch keine Schritte eingetragen.</p>'
 }
 /* Zwiebel, Zwiebeln und „2 große Zwiebeln, gehackt“ sind beim Einkaufen dasselbe */
 const shopName=n=>{const i=n.search(/,\s/);return(i>0&&QUAL.test(n.slice(i+1).trim())?n.slice(0,i):n).replace(/\s+(in (groben |kleinen |feinen )?(Stücken|Würfeln|Scheiben))$/i,'').trim()};
@@ -730,7 +732,7 @@ $('cancel').onclick=()=>{stop();const d=snap();drop();go(d.editId?'r-'+d.editId:
 /* zwei Spalten anhand der Wortpositionen trennen; liefert Abschnitte aus Zeilen {t:Text,h:Höhe} */
 /* kurze Fetzen vom Seitenrand oder der Nachbarseite sind keine Wörter */
 const SHORT=new Set('in im zu an am um ab es er je ca ml kg cl el tl ei und die der das den dem des mit bis auf aus bei vom von für ein gut nur dann sek min max std tag rot mal so oder alle öl dip nun ist ihn sie es wer als zum zur vor wie etc evt pro bio nach dick fein'.split(' '));
-const okWord=w=>{const t=w.text.toLowerCase().replace(/[^a-zäöüß]/g,'');if(!t||/\d|[½¼¾⅓⅔]/.test(w.text)||SHORT.has(t)||t in UNIT||/[\/°]/.test(w.text))return true;return t.length>3||/^[a-z]{1,3}[.,)]$/i.test(w.text)&&w.confidence>85||t.length==3&&w.confidence>85||/^[glzb]$/.test(t)};
+const okWord=w=>{if(/^[A-ZÄÖÜ]{2,3}$/.test(w.text)&&!(w.text.toLowerCase() in UNIT)&&!SHORT.has(w.text.toLowerCase()))return false;const t=w.text.toLowerCase().replace(/[^a-zäöüß]/g,'');if(!t||/\d|[½¼¾⅓⅔]/.test(w.text)||SHORT.has(t)||t in UNIT||/[\/°]/.test(w.text))return true;return t.length>3||/^[a-z]{1,3}[.,)]$/i.test(w.text)&&w.confidence>85||t.length==3&&w.confidence>85||/^[glzb]$/.test(t)};
 function columns(lines){
   const sl=lines.filter(l=>l.words.length>2).map(l=>{const a=l.words[0].bbox,b=l.words[l.words.length-1].bbox;return((b.y1+b.y0)-(a.y1+a.y0))/2/((b.x0+b.x1-a.x0-a.x1)/2||1)}).sort((a,b)=>a-b),k0=sl.length?sl[sl.length>>1]:0;
   const yc=w=>(w.bbox.y0+w.bbox.y1)/2-k0*(w.bbox.x0+w.bbox.x1)/2;
@@ -759,7 +761,14 @@ function columns(lines){
   let{f,z,at,F}=best;while(f>0&&F[f-1]!=0)f--;while(z<L.length-1&&F[z+1]!=0)z++;
   const pick=(a,b,g)=>L.slice(a,b).flatMap(l=>l.w).filter(g||(()=>true)),mid=w=>(w.bbox.x0+w.bbox.x1)/2,head=lay(pick(0,f)),tail=lay(pick(z+1)),le=pick(f,z+1,w=>mid(w)<at(yc(w))),ri=pick(f,z+1,w=>mid(w)>=at(yc(w)));
   head.top=true;return[head,lay(le),lay(ri),tail].filter(x=>x.length)}
-const fixOcr=t=>t.replace(/(Sek|Min)[,.]?\s*[.,]?\s*\/\s*/g,'$1. / ').replace(/°\s*C?[^\w\/]*\/\s*/g,' °C / ').replace(/°C \/ (?!Stufe|Varoma|Link)[^\/\s]{1,5}\s*\/\s*(?=Stufe)/g,'°C / Linkslauf / ').replace(/Varoma\s*\/\s*/g,'Varoma / ').replace(/(\d)\s*\/\s*(?=\d{2,3} °C|Varoma)/g,'$1 Min. / ').replace(/Stufe\s*(?=\d)/g,'Stufe ')
+/* kleine Brüche: „1½“ wird als 112, 1172 oder 1'/2 gelesen. Über 99 Min. oder Stufe 10 kann der TM31 nicht, also ist es sicher ein Bruch */
+const frac=t=>t
+  .replace(/(^|[^\d])([1-9])\s?1[\/7]?[2z](?=\s*Min\b\.?\s*\/)/g,'$1$2½')
+  .replace(/(Stufe\s*)([1-9])\s?(?:1|['’‘`!|lI])[\/7]?[2z](?![\d])/g,'$1$2½')
+  .replace(/(^|[\s,(])(?:(\d+)\s*)?(?:1\s?\/\s?[2z]|['’‘`!|lIt*°]+\s?\/\s?[2z]|½)(?=\s*(?:TL|EL|l|kg|Min|Bund|Päckchen|Tassen?|Liter|Becher|Teelöffel|Esslöffel|Zwiebel|Zitrone)\b)/g,(m,a,n)=>a+(n||'')+'½')
+  .replace(/(^|[\s,(])[VY]\/?2(?=\s*(?:TL|EL|l|kg|Min|Bund|Liter)\b)/g,'$1½')
+  .replace(/(^|[\s,(])(?:1\s?\/\s?4|['’‘`!|lIt*°]+\s?\/\s?4)(?=\s*(?:TL|EL|l|kg|Bund|Liter|Teelöffel|Esslöffel)\b)/g,'$1¼');
+const fixOcr=t=>frac(t).replace(/(Sek|Min)[,.]?\s*[.,]?\s*\/\s*/g,'$1. / ').replace(/°\s*C?[^\w\/]*\/\s*/g,' °C / ').replace(/°C \/ (?!Stufe|Varoma|Link)[^\/\s]{1,5}\s*\/\s*(?=Stufe)/g,'°C / Linkslauf / ').replace(/Varoma\s*\/\s*/g,'Varoma / ').replace(/(\d)\s*\/\s*(?=\d{2,3} °C|Varoma)/g,'$1 Min. / ').replace(/Stufe\s*(?=\d)/g,'Stufe ')
   .replace(/^(\d+)(Würfel|Stange|Bund|Prise|Zehe|Dose|Becher|Päckchen|TL|EL)/,'$1 $2').replace(/^(?:V2|Y2|1\/2|%)\s*(?=(?:TL|EL|l)\b)/,'½ ').replace(/^(\d+)\s*[-–]\s*(\d+)\s*(g|ml|kg)\b/,'$1–$2 $3').replace(/^(\d*0)9\s+(?=[A-ZÄÖÜ])/,'$1 g ').replace(/^[TIl]\s?(EL|TL)\s+(?=[A-ZÄÖÜ])/,'1 $1 ').replace(/[|_—~]+$/,'').replace(/^[^a-zäöüß\d½¼¾⅓⅔%('/„]+/i,'').replace(/\b(\d+)\s*(?:qg|q|9g)\s/,'$1 g ').replace(/^(?:[%Y]2?|V2|1\/2|'\/2)\s+(?=(?:TL|EL|l|Bund|Päckchen|Zitrone|Zwiebel|Becher|Tasse|Liter|Teelöffel|Esslöffel)\b)/,'½ ').replace(/^(\d+)\s*[|!I1]\s+(?=[A-ZÄÖÜ])/,'$1 l ').replace(/^(\d+)\s*(?:mi|m!|m\||mI|m1|mil)\s/,'$1 ml ').replace(/^(\d{2,4})\s+[98]\s+(?=[A-ZÄÖÜ])/,'$1 g ').replace(/^(\d+(?:[.,\/]\d+)?|½)\s+(?:EI|E1|El)\s+(?=[A-ZÄÖÜ])/,'$1 EL ').replace(/^(\d+(?:[.,\/]\d+)?|½)\s+(?:TI|T1|Tl)\s+(?=[A-ZÄÖÜ])/,'$1 TL ').replace(/^(\d+)(g|kg|ml|EL|TL)\b/,'$1 $2').trim();
 const isIng=t=>{const w=t.split(/\s+/);if(t.length>58||/^\d+[.)]\s/.test(t)||/[.!]$/.test(t)&&w.length>4)return false;if(w.some((x,i)=>i&&isV(x,w[i-1])&&!/^(ge|vor)/.test(x)))return false;
   if(isQ(w[0])||/^(etwas|ca\.?|circa|einige|je)$/i.test(w[0]))return w.length>1&&!/^(min|stund|grad|°|sek|person|portion)/i.test(w[1]);
