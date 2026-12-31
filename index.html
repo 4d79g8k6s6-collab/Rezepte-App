@@ -414,11 +414,12 @@ function icons(r){const t=r.t.toLowerCase(),o=[],seen=new Set(),add=(k,d)=>{if(!
   return o.length?o:[POT]}
 const mainIng=r=>{const n=r.ing.split('\n').filter(Boolean).map(l=>parts(l).name.replace(/^(Stange|Kopf|Handvoll)\s+|[,(].*| in (groben )?Stücken.*/g,'').trim()),m=n.filter(x=>!/^(salz|pfeffer|wasser|zucker|öl|olivenöl|salz und pfeffer)$/i.test(x));return(m.length?m:n).slice(0,3).join(', ')};
 /* Teller: in der Mitte die Symbole, am Rand die Dauer wie auf einer Uhr (ganzer Kreis = 1 Stunde) */
+let clipN=0;
 function plate(r){
   let o='';const ln=2*Math.PI*52,m=+r.mi||0;
   const ph=pics[r.id]?.[0];
   if(r.id!='leer'){const I=icons(r),pos=[[],[[0,-2,1.6]],[[-19,-6,1.12],[19,6,1.12]],[[0,-20,1],[-20,12,1],[20,12,1]]][I.length]||[];
-    o=ph?`<clipPath id="k${esc(ph.id)}"><circle cx="60" cy="60" r="46.5"/></clipPath><image href="${esc(ph.small)}" x="13" y="13" width="94" height="94" clip-path="url(#k${esc(ph.id)})" preserveAspectRatio="xMidYMid slice"/><circle cx="60" cy="60" r="47" fill="none" stroke="#111" stroke-width="1.2"/>`:`<g stroke="#111" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">${I.map((d,i)=>`<g transform="translate(${60+pos[i][0]} ${60+pos[i][1]}) scale(${pos[i][2]})">${d}</g>`).join('')}</g>`;
+    o=ph?`<clipPath id="k${++clipN}"><circle cx="60" cy="60" r="46.5"/></clipPath><image href="${esc(ph.small)}" x="13" y="13" width="94" height="94" clip-path="url(#k${clipN})" preserveAspectRatio="xMidYMid slice"/><circle cx="60" cy="60" r="47" fill="none" stroke="#111" stroke-width="1.2"/>`:`<g stroke="#111" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">${I.map((d,i)=>`<g transform="translate(${60+pos[i][0]} ${60+pos[i][1]}) scale(${pos[i][2]})">${d}</g>`).join('')}</g>`;
     if(m){const h=m>=60?String(Math.round(m/30)/2).replace('.5','½').replace(/^0/,'')+' h':m+"'",w=h.length*8+14;
       o+=`<circle cx="60" cy="60" r="52" fill="none" stroke="#9a5b1e" stroke-width="7.5" stroke-dasharray="${(Math.min(1,m/60)*ln).toFixed(1)} ${ln.toFixed(1)}" transform="rotate(-90 60 60)"/><rect x="${60-w/2}" y="99" width="${w}" height="20" rx="10" fill="#e5ae21" stroke="#111" stroke-width="1.6"/><text x="60" y="113.8" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="600" font-size="14" fill="#111">${h}</text>`}}
   return`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="57" fill="#e6d3b5" stroke="#111" stroke-width="1.6"/><circle cx="60" cy="60" r="47" fill="#fff" stroke="#111" stroke-width="1.2"/>${o}</svg>`
