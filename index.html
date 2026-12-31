@@ -90,6 +90,8 @@ nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:2px 
 #toast{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:112px;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;display:flex;gap:12px;align-items:center}#toast button{background:none;border:0;color:inherit;text-decoration:underline;padding:4px}
 </style>
 <nav aria-label="Hauptmenü"><button data-go="rezepte">Rezepte</button><button class="mic" id="big" aria-label="Neues Rezept einsprechen"><svg><use href="#mi"/></svg></button><button data-go="einkauf">Einkauf <span id="sn"></span></button></nav>
+<style>#mh{width:min(440px,calc(100vw - 32px));border:2px solid #111;border-radius:22px;background:var(--bg);color:var(--ink);padding:20px;max-height:86vh;overflow:auto}#mh::backdrop{background:#000a}#mh ol{padding-inline-start:24px;margin:12px 0}#mh li{margin-bottom:8px}#mh button{width:100%;margin-top:10px}</style>
+<dialog id="mh" aria-labelledby="mhT"><h2 id="mhT"></h2><div id="mhB"></div><button class="p" id="mhK">Mit der Tastatur diktieren</button><button id="mhR">Nochmal versuchen</button><button id="mhX">Schließen</button><p class="m" id="mhC" style="margin-top:12px;font-size:14px"></p></dialog>
 <div id="toast" role="status" hidden><span id="tm"></span><button id="tu" hidden>Rückgängig</button></div>
 
 <script>
@@ -450,7 +452,7 @@ $('form').onsubmit=e=>{e.preventDefault();stop();const t=$('t').value.trim();if(
 $('cancel').onclick=()=>{stop();const d=snap();drop();go(d.editId?'r-'+d.editId:'rezepte');if(d.f.t||d.f.all||d.f.ing)toast('Verworfen.',()=>{fill(d);keep();go('neu')})};
 
 /* ---------- Sprache ---------- */
-let dic=null,ses=null;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let srOk=!!SR;
+let dic=null,ses=null;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 window.claude?.use?.('dictation').then(d=>{if(!d)return;dic=d;
   d.onPartial(({text})=>ses?.d&&upd(text));d.onFinal(({text})=>{if(ses?.d){ses.raw+=' '+text;upd('')}});
   d.onState(({state})=>{if(state=='idle'&&ses?.d&&ses.live)end();if(state=='listening'&&ses)ses.live=true})}).catch(()=>{});
@@ -461,18 +463,30 @@ function upd(p){const s=(ses.raw+' '+p).replace(/\s+/g,' ').trim();if(!s)return;
 const lamp=()=>{for(const b of document.querySelectorAll('[data-mic]'))b.classList.toggle('on',ses?.f==b.dataset.mic);$('big').classList.toggle('on',ses?.f=='all')};
 function end(){const s=ses;if(!s)return;ses=null;lamp();if(!s.got)return;if(s.f=='all')takeAll();if(s.f=='st')addMissing();if(s.f=='sa')$('sf').requestSubmit()}
 function stop(){const s=ses;if(!s)return;s.off=true;if(s.d)Promise.resolve(dic.stop()).catch(()=>{}).then(()=>{if(ses==s)end()});else{try{s.r.stop()}catch{}setTimeout(()=>{if(ses==s)end()},1500)}}
-function noMic(f){ses=null;lamp();toast('Hier geht das Mikrofon der Seite nicht. Tippe ins Feld und nimm das Mikrofon auf deiner Tastatur.');$(f).focus()}
+/* Warum das Mikrofon nicht geht, mit passender Anleitung; ein neuer Versuch ist immer möglich */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1,HOME=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+let mhF='all';
+function noMic(f,code=''){ses=null;lamp();mhF=f;let t='Mikrofon geht gerade nicht',l;
+  if(IOS&&HOME){t='Vom Home-Bildschirm geht das Mikrofon oft nicht';l=['Das iPhone lässt die Spracherkennung hier meist nicht zu.','Öffne denselben Link direkt in <b>Safari</b> und tippe dort aufs Mikrofon.','Rezepte vom Home-Bildschirm liegen getrennt. Mit „Sichern“ kannst du sie nach Safari mitnehmen.']}
+  else if(!SR)l=['Dieser Browser hat keine Spracherkennung.',IOS?'Öffne den Link direkt in <b>Safari</b>, nicht innerhalb einer anderen App.':'Öffne den Link in <b>Chrome</b> oder <b>Safari</b>.'];
+  else if(IOS)l=['iPhone-<b>Einstellungen → Allgemein → Tastatur → Diktierfunktion</b> einschalten.','In den Einstellungen auch <b>Siri</b> einschalten. Safari braucht das zum Erkennen.','In Safari bei der Adresse das Seitenmenü öffnen, <b>Website-Einstellungen</b> wählen und das Mikrofon auf <b>Erlauben</b> stellen.','Seite neu laden und nochmal versuchen. Fragt Safari auch nach der <b>Spracherkennung</b>, ebenfalls erlauben.'];
+  else l=code=='network'?['Die Spracherkennung braucht Internet. Prüfe die Verbindung.']:['Tippe neben der Adresse auf das Symbol und erlaube das <b>Mikrofon</b>.','Schließe andere Apps, die das Mikrofon gerade nutzen.','Lade die Seite neu und versuche es nochmal.'];
+  $('mhT').textContent=t;$('mhB').innerHTML='<ol>'+l.map(x=>'<li>'+x+'</li>').join('')+'</ol><p class="m">Geht auch so: ins Feld tippen und das Mikrofon auf der Tastatur nehmen. Dafür muss die Diktierfunktion an sein.</p>';$('mhC').textContent=code?'Meldung des Browsers: '+code:'';$('mhR').hidden=!SR&&!dic;
+  if(!$('mh').open)$('mh').showModal()}
+$('mhX').onclick=()=>$('mh').close();$('mhR').onclick=()=>{$('mh').close();mic(mhF)};$('mhK').onclick=()=>{$('mh').close();$(mhF).focus()};
 function mic(f){
   if(ses){const same=ses.f==f;stop();if(same)return;if(ses)end()}
   const s=ses={f,raw:'',base:f=='q'||f=='t'||f=='sa'?'':$(f).value,got:false};
   if(dic){s.d=true;Promise.resolve(dic.start()).catch(e=>{if(ses!=s)return;if(e?.code=='not_granted')dic=null;noMic(f)});lamp();return}
-  if(!srOk){noMic(f);return}
-  let quiet=0;const run=()=>{const r=s.r=new SR();r.lang='de-DE';r.continuous=f!='q';r.interimResults=true;let fin='',heard=false;
+  if(!SR){noMic(f);return}
+  let quiet=0,err='',live=false;const run=()=>{const r=s.r=new SR();r.lang='de-DE';r.continuous=f!='q';r.interimResults=true;let fin='',heard=false;r.onaudiostart=()=>{live=true};
     r.onresult=e=>{if(ses!=s)return;heard=true;quiet=0;fin='';let part='';for(const x of e.results){const t=x[0].transcript.trim();if(x.isFinal)fin=fin&&t.toLowerCase().startsWith(fin.toLowerCase())?t:fin+' '+t,fin=fin.trim();else part+=' '+t}upd(fin+' '+part)};
-    r.onerror=e=>{if(/not-allowed|audio-capture/.test(e.error)){srOk=false;s.off=true;if(ses==s)noMic(f)}else if(e.error=='network')s.off=true};
-    r.onend=()=>{if(ses!=s)return;s.raw=(s.raw+' '+fin).trim();if(!heard)quiet++;if(s.off||f=='q'||quiet>1)return end();try{run()}catch{end()}};
+    r.onerror=e=>{const c=e.error;if(c=='no-speech'||s.off)return;err=c;if(/not-allowed|audio-capture|network|language/.test(c)||c=='aborted'&&!live){s.off=true;if(ses==s&&!s.got)noMic(f,c)}};
+    r.onend=()=>{if(ses!=s)return;s.raw=(s.raw+' '+fin).trim();if(!heard)quiet++;if(s.off||f=='q'||quiet>1){if(!s.got&&!s.off){if(!live)return noMic(f,err||'nicht gestartet');toast('Ich habe nichts gehört. Tippe nochmal aufs Mikrofon.')}return end()}try{run()}catch{end()}};
     r.start()};
-  try{run();lamp()}catch{noMic(f)}
+  /* auf dem Home-Bildschirm startet die Erkennung manchmal gar nicht und meldet nichts */
+  if(HOME&&IOS)setTimeout(()=>{if(ses==s&&!live&&!s.got){s.off=true;try{s.r.abort()}catch{}noMic(f,'nicht gestartet')}},8000);
+  try{run();lamp()}catch(e){noMic(f,e?.name||'')}
 }
 $('big').onclick=()=>{if(ses?.f=='all')return stop();if(location.hash!='#neu'){if(editId)drop();title();for(const m of document.querySelectorAll('main'))m.hidden=m.id!='v-neu';go('neu')}mic('all')};
 
