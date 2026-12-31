@@ -39,7 +39,7 @@ input,textarea{width:100%;min-height:48px;border:2px solid var(--line);border-ra
 </main>
 
 <style>
-#dIng{list-style:none;padding:0;margin:12px 0}#dIng label{display:flex;gap:12px;align-items:center;min-height:46px;border-bottom:1px solid var(--line)}#dIng b{flex:none;width:92px;text-align:end}
+#dIng{list-style:none;padding:0;margin:12px 0}#dIng label{display:flex;gap:12px;align-items:center;min-height:46px;border-bottom:1px solid var(--line)}#dIng .da{color:var(--mute)}#dIng .da small{margin-inline-start:8px;font-size:14px;white-space:nowrap}#dIng b{flex:none;width:92px;text-align:end}
 input[type=checkbox]{flex:none;width:24px;height:24px;min-height:0;accent-color:var(--red);margin:0}
 #dSteps{padding-inline-start:28px;font-size:18px}#dSteps li{margin-bottom:14px;padding-inline-start:6px}#dSteps li::marker{font-weight:800;color:var(--red)}
 .tm{display:block;width:fit-content;max-width:100%;margin-top:8px;border:2px solid #111;border-radius:14px;background:var(--gold);color:#111;padding:5px 12px;font:600 15px/1.35 var(--mono);letter-spacing:-.02em}.tm.o{background:var(--holz)}.tmh{display:block;margin-top:4px;font-size:15px;color:var(--mute)}
@@ -50,7 +50,7 @@ input[type=checkbox]{flex:none;width:24px;height:24px;min-height:0;accent-color:
 <main id="v-rezept" hidden>
 <div class="top"><div class="w"><button data-go="rezepte">Zurück</button><div class="hero" style="margin-top:14px"><div class="grow"><h1 id="dT"></h1><p id="dM" style="margin:8px 0 0"></p></div><div id="dP"></div></div></div></div>
 <div class="w cols"><section><div class="row"><h2 class="grow">Zutaten</h2><button id="pm" aria-label="Weniger Portionen">−</button><b id="pn"></b><button id="pp" aria-label="Mehr Portionen">+</button></div>
-<ul id="dIng"></ul><button class="p" id="toShop" style="width:100%">Auf den Einkaufszettel</button><p class="m" style="margin-top:8px">Was du schon zu Hause hast, vorher abwählen.</p></section>
+<ul id="dIng"></ul><button class="p" id="toShop" style="width:100%">Auf den Einkaufszettel</button><p class="m" style="margin:8px 0 10px">Was ihr immer da habt, ist schon abgewählt. Zum Kaufen einfach anhaken.</p><button data-da>Immer da: ändern</button></section>
 <section><div class="row"><h2 class="grow">Zubereitung</h2><button id="tmB" aria-pressed="false">Thermomix TM31</button></div><p class="tmn" id="tmN" hidden></p><ol id="dSteps"></ol><div class="row"><button id="dEdit">Bearbeiten</button><button id="dCopy">Als Text kopieren</button><button id="dDel">Löschen</button></div></section></div>
 </main>
 
@@ -81,7 +81,7 @@ input[type=checkbox]{flex:none;width:24px;height:24px;min-height:0;accent-color:
 </style>
 <main id="v-einkauf" hidden>
 <div class="top"><div class="w"><h1>Einkaufszettel</h1><form id="sf" class="row" style="flex-wrap:nowrap;margin-top:16px"><input id="sa" class="grow" placeholder="Milch, 6 Eier, 500 g Mehl" aria-label="Zum Einkaufszettel hinzufügen"><button class="p" aria-label="Hinzufügen">+</button><button type="button" class="mic" data-mic="sa" aria-label="Einkauf einsprechen"><svg><use href="#mi"/></svg></button></form></div></div>
-<div class="w"><div id="shop"></div><div class="row" id="sb" style="margin-top:22px"><button id="sClr">Erledigte entfernen</button><button id="sCopy">Liste kopieren</button></div></div>
+<div class="w"><div id="shop"></div><div class="row" id="sb" style="margin-top:22px"><button id="sClr">Erledigte entfernen</button><button id="sCopy">Liste kopieren</button></div><div style="margin-top:12px"><button data-da>Immer da: ändern</button></div></div>
 </main>
 
 <main id="v-daten" hidden>
@@ -94,7 +94,8 @@ nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:2px 
 #toast{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:112px;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;display:flex;gap:12px;align-items:center}#toast button{background:none;border:0;color:inherit;text-decoration:underline;padding:4px}
 </style>
 <nav aria-label="Hauptmenü"><button data-go="rezepte">Rezepte</button><button class="mic" id="big" aria-label="Neues Rezept einsprechen"><svg><use href="#mi"/></svg></button><button data-go="einkauf">Einkauf <span id="sn"></span></button></nav>
-<style>#mh{width:min(440px,calc(100vw - 32px));border:2px solid #111;border-radius:22px;background:var(--bg);color:var(--ink);padding:20px;max-height:86vh;overflow:auto}#mh::backdrop{background:#000a}#mh ol{padding-inline-start:24px;margin:12px 0}#mh li{margin-bottom:8px}#mh button{width:100%;margin-top:10px}</style>
+<style>dialog{width:min(440px,calc(100vw - 32px));border:2px solid #111;border-radius:22px;background:var(--bg);color:var(--ink);padding:20px;max-height:86vh;overflow:auto}dialog::backdrop{background:#000a}#mh ol{padding-inline-start:24px;margin:12px 0}#mh li{margin-bottom:8px}dialog button{width:100%;margin-top:10px}</style>
+<dialog id="dh" aria-labelledby="dhT"><h2 id="dhT">Immer da</h2><p>Diese Sachen kommen nicht automatisch auf den Einkaufszettel. Mit Komma trennen.</p><textarea id="dhI" rows="7" aria-label="Immer vorhandene Zutaten"></textarea><button class="p" id="dhK">Speichern</button><button id="dhX">Abbrechen</button></dialog>
 <dialog id="mh" aria-labelledby="mhT"><h2 id="mhT"></h2><div id="mhB"></div><button class="p" id="mhK">Mit der Tastatur diktieren</button><button id="mhR">Nochmal versuchen</button><button id="mhX">Schließen</button><p class="m" id="mhC" style="margin-top:12px;font-size:14px"></p></dialog>
 <div id="toast" role="status" hidden><span id="tm"></span><button id="tu" hidden>Rückgängig</button></div>
 
@@ -474,7 +475,7 @@ function route(){
   let h=location.hash.slice(1)||'rezepte',v=h;
   if(h.startsWith('r-')){cur=h.slice(2);v='rezept'}
   if(!$('v-'+v))v='rezepte';
-  if(view!=v+cur){if(v=='rezept'){off.clear();por=+get(cur)?.po||4}scrollTo(0,0);if(v!='neu')stop()}
+  if(view!=v+cur){if(v=='rezept'){off.clear();por=+get(cur)?.po||4}offFor='';scrollTo(0,0);if(v!='neu')stop()}
   view=v+cur;
   for(const m of document.querySelectorAll('main'))m.hidden=m.id!='v-'+v;
   for(const b of document.querySelectorAll('nav [data-go]'))b.dataset.go==v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
@@ -498,6 +499,14 @@ function draw(){
   if(v.startsWith('r-'))detail();
   shop()
 }
+/* ---------- Grundvorrat: wird beim Einkauf von selbst abgewählt ---------- */
+const DA='Wasser, Salz, Pfeffer, Zucker, Öl, Essig, Paprikapulver, Currypulver, Zimt, Muskat, Oregano, Kümmel';
+let daT=DA;try{daT=localStorage.getItem('rz-da')??DA}catch{}
+const plain=x=>norm(x).replace(/\(.*?\)/g,'').replace(/\b(aus der muehle|nach (geschmack|belieben|bedarf)|zum \w+)\b.*/,'').replace(/\b(etwas|frisch\w*|gemahlen\w*|schwarz\w*|weiss\w*|neutral\w*|fein\w*|kalt\w*|warm\w*|heiss\w*|lauwarm\w*|getrocknet\w*|kochend\w*)\b/g,'').replace(/\s+/g,' ').trim();
+/* Öl und Salz gelten auch für Olivenöl oder Meersalz; Zucker aber nicht für Gelierzucker */
+const always=n=>{const L=daT.split(/[,\n]+/).map(plain).filter(Boolean),P=n.split(/\s+(?:und|&)\s+|,\s*/i).map(plain).filter(Boolean);return P.length>0&&P.every(q=>L.some(d=>q==d||q.replace(/(en|n|e)$/,'')==d.replace(/(en|n|e)$/,'')||/^(oel|salz)$/.test(d)&&/^\S+$/.test(q)&&q.endsWith(d)))};
+let offFor='';
+const buyText=r=>{const n=r.ing.split('\n').filter(Boolean).length-off.size;$('toShop').textContent=n>0?n+(n==1?' Zutat':' Zutaten')+' auf den Einkaufszettel':'Nichts zu kaufen'};
 function detail(){
   $('tmB').setAttribute('aria-pressed',tmOn);const r=get(cur);$('tmN').hidden=!tmOn||!r;
   if(r?.pu){$('tmN').hidden=por==1;$('tmN').textContent='Die Zeiten gelten für die einfache Menge. Bei mehr dauert es länger, und die Max-Markierung im Mixtopf darf nicht überschritten werden.'}
@@ -505,7 +514,8 @@ function detail(){
   if(r&&tmOn&&!r.pu){const g=tmFill(r.ing,por/(+r.po||4));$('tmN').innerHTML=(g>1800?`<b>Zu viel für einen Durchgang:</b> grob geschätzt ${(g/1000).toFixed(1).replace('.',',')} kg. In den TM31 passen beim Kochen etwa 1,8 Liter. Weniger Portionen wählen oder aufteilen.<br>`:'')+'Zerkleinern, Schlagen und Kneten nach TM31-Handbuch, der Rest sind Richtwerte. Heißes nur langsam hochdrehen und die Max-Markierung beachten.'}
   if(!r){$('dT').textContent=ready?'Rezept nicht gefunden':'Lädt …';$('dIng').innerHTML=$('dSteps').innerHTML=$('dM').textContent='';return}
   const f=por/(+r.po||4);$('dT').textContent=r.t;$('dM').textContent=[r.mi?r.mi+' Minuten':'',r.tg.join(', ')].filter(Boolean).join(' · ');$('dP').innerHTML=plate(r);$('pn').textContent=r.pu?por+'× Menge':por+(por==1?' Portion':' Portionen');
-  $('dIng').innerHTML=r.ing.split('\n').filter(Boolean).map((l,i)=>{const p=parseIng(l);return`<li><label><input type="checkbox" data-i="${i}" ${off.has(i)?'':'checked'}><b>${esc(qty(p.a==null?null:p.a*f,p.u))}</b><span>${esc(p.n)}</span></label></li>`}).join('');
+  if(offFor!=r.id+r.ing){offFor=r.id+r.ing;off.clear();r.ing.split('\n').filter(Boolean).forEach((l,i)=>always(parseIng(l).n)&&off.add(i))}buyText(r);
+  $('dIng').innerHTML=r.ing.split('\n').filter(Boolean).map((l,i)=>{const p=parseIng(l),da=always(p.n);return`<li><label class="${da?'da':''}"><input type="checkbox" data-i="${i}" ${off.has(i)?'':'checked'}><b>${esc(qty(p.a==null?null:p.a*f,p.u))}</b><span>${esc(p.n)}${da?'<small>immer da</small>':''}</span></label></li>`}).join('');
   $('dSteps').innerHTML=r.st.split('\n').filter(Boolean).map(s=>{const m=s.match(/^(.*?):\s*((?:ca\. )?[\d½–]+ (?:Sek|Min)\. \/ [^:]*?Stufe [\d½–]+)(?:\.\s*(.+))?\.?$/);return m?`<li>${esc(m[1])}<span class="tm">${esc(m[2])}</span>${m[3]?`<span class="tmh">${esc(m[3])}</span>`:''}</li>`:`<li>${esc(s)}${tmOn&&!r.pu?tm31(s,r.ing,por/(+r.po||4)).map(x=>`<span class="tm${x.o?' o':''}">${esc(x.s)}</span>${x.h?`<span class="tmh">${esc(x.h)}</span>`:''}`).join(''):''}</li>`}).join('')||'<p class="m">Noch keine Schritte eingetragen.</p>'
 }
 function addShop(list){
@@ -644,6 +654,7 @@ async function readPhotos(files,f){
     keep();toast(n<20?'Kaum Text erkannt. Bitte gerade und bei hellem Licht nochmal fotografieren.':conf<65?'Das Foto war schwer zu lesen. Bitte alles genau prüfen.':f=='all'&&!$('t').value?'Übernommen. Den Namen konnte ich nicht lesen, bitte eintragen und die Mengen prüfen.':'Übernommen. Bitte prüfen, vor allem die Mengen.');if(n>=20)$(f=='all'?'t':f).scrollIntoView({block:'center'})}
   catch(e){console.warn(e);toast(window.claude?'Das Fotografieren geht nur über den GitHub-Link, nicht in Claude.':'Texterkennung konnte nicht geladen werden. Prüfe das Internet und versuche es nochmal.')}
   camBusy=false;camSay('')}
+$('dhX').onclick=()=>$('dh').close();$('dhK').onclick=()=>{daT=$('dhI').value.split(/[,\n]+/).map(x=>x.trim()).filter(Boolean).join(', ');try{localStorage.setItem('rz-da',daT)}catch{}$('dh').close();offFor='';draw();toast('Gespeichert.')};
 $('hCam').onclick=()=>{if(camBusy)return;stop();if(editId)drop();title();go('neu');camF='all';$('cf').click()};
 $('cf').onchange=e=>{const f=[...e.target.files];e.target.value='';readPhotos(f,camF)};
 
@@ -688,12 +699,12 @@ $('big').onclick=()=>{if(ses?.f=='all')return stop();if(location.hash!='#neu'){i
 
 /* ---------- Klicks ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.go)go(d.go);if(d.mic)mic(d.mic);if(d.cam&&!camBusy){stop();camF=d.cam;$('cf').click()}
+  if(d.go)go(d.go);if(d.mic)mic(d.mic);if('da'in d){$('dhI').value=daT;$('dh').showModal()}if(d.cam&&!camBusy){stop();camF=d.cam;$('cf').click()}
   if('tag'in d){tag=tag==d.tag?'':d.tag;draw()}
   if(d.x){const o=get(d.x);del(d.x);toast(o.n+' entfernt.',()=>put(o))}});
 $('q').oninput=draw;$('goData').onclick=()=>go('daten');
 $('pm').onclick=()=>{por=Math.max(1,por-1);detail()};$('pp').onclick=()=>{por=Math.min(99,por+1);detail()};
-$('dIng').onchange=e=>{const i=+e.target.dataset.i;e.target.checked?off.delete(i):off.add(i)};
+$('dIng').onchange=e=>{const i=+e.target.dataset.i;e.target.checked?off.delete(i):off.add(i);const r=get(cur);if(r)buyText(r)};
 $('toShop').onclick=()=>{const r=get(cur);if(!r)return;const f=por/(+r.po||4),n=addShop(r.ing.split('\n').filter(Boolean).filter((_,i)=>!off.has(i)).map(parseIng).map(p=>({...p,a:p.a==null?null:p.a*f})));toast(n?n+(n==1?' Zutat':' Zutaten')+' auf dem Einkaufszettel.':'Keine Zutat ausgewählt.')};
 $('tmB').onclick=()=>{tmOn=!tmOn;try{localStorage.setItem('rz-tm',tmOn?'1':'0')}catch{}detail()};
 $('dEdit').onclick=()=>{const r=get(cur);if(!r)return;fill({editId:r.id,f:{t:r.t,po:r.po,mi2:r.mi||'',tg:r.tg.join(', '),ing:r.ing,st:r.st}});go('neu')};
