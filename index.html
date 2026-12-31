@@ -42,6 +42,8 @@ input,textarea{width:100%;min-height:48px;border:2px solid var(--line);border-ra
 #dIng{list-style:none;padding:0;margin:12px 0}#dIng label{display:flex;gap:12px;align-items:center;min-height:46px;border-bottom:1px solid var(--line)}#dIng b{flex:none;width:92px;text-align:end}
 input[type=checkbox]{flex:none;width:24px;height:24px;min-height:0;accent-color:var(--red);margin:0}
 #dSteps{padding-inline-start:28px;font-size:18px}#dSteps li{margin-bottom:14px;padding-inline-start:6px}#dSteps li::marker{font-weight:800;color:var(--red)}
+.tm{display:block;width:fit-content;max-width:100%;margin-top:8px;border:2px solid #111;border-radius:14px;background:var(--gold);color:#111;padding:5px 12px;font:600 15px/1.35 var(--mono);letter-spacing:-.02em}.tm.o{background:var(--holz)}.tmh{display:block;margin-top:4px;font-size:15px;color:var(--mute)}
+.tmn{background:var(--soft);border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin:14px 0 0;font-size:15px}#tmB[aria-pressed=true]{background:var(--gold)}
 .cols{display:grid;gap:28px}@media(min-width:760px){.cols{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
 .hero{display:flex;gap:18px;align-items:center}.hero svg{width:clamp(96px,26vw,170px);flex:none}
 </style>
@@ -49,7 +51,7 @@ input[type=checkbox]{flex:none;width:24px;height:24px;min-height:0;accent-color:
 <div class="top"><div class="w"><button data-go="rezepte">Zurück</button><div class="hero" style="margin-top:14px"><div class="grow"><h1 id="dT"></h1><p id="dM" style="margin:8px 0 0"></p></div><div id="dP"></div></div></div></div>
 <div class="w cols"><section><div class="row"><h2 class="grow">Zutaten</h2><button id="pm" aria-label="Weniger Portionen">−</button><b id="pn"></b><button id="pp" aria-label="Mehr Portionen">+</button></div>
 <ul id="dIng"></ul><button class="p" id="toShop" style="width:100%">Auf den Einkaufszettel</button><p class="m" style="margin-top:8px">Was du schon zu Hause hast, vorher abwählen.</p></section>
-<section><h2>Zubereitung</h2><ol id="dSteps"></ol><div class="row"><button id="dEdit">Bearbeiten</button><button id="dCopy">Als Text kopieren</button><button id="dDel">Löschen</button></div></section></div>
+<section><div class="row"><h2 class="grow">Zubereitung</h2><button id="tmB" aria-pressed="false">Thermomix TM31</button></div><p class="tmn" id="tmN" hidden></p><ol id="dSteps"></ol><div class="row"><button id="dEdit">Bearbeiten</button><button id="dCopy">Als Text kopieren</button><button id="dDel">Löschen</button></div></section></div>
 </main>
 
 <style>
@@ -272,6 +274,62 @@ function missing(ing,st,t=''){
       let q=a;if(q>0&&cl(ws[q-1]) in UNIT)q--;if(q>0&&(isQ(ws[q-1])||/^etwas$/i.test(ws[q-1]))){q--;add(w,[...ws.slice(q,i),w].join(' '))}else add(w,w)})}
   return out
 }
+/* ---------- Thermomix TM31: 37–100 °C und Varoma, Stufe 1–10, Linkslauf, Teigstufe ---------- */
+const HAND='von Hand',LL='Linkslauf';
+function tmTime(l){const m=l.match(/(\S+)\s+(sekunden?|sek\.?|minuten?|min\.?|stunden?|std\.?)(?![a-zäöü])/i);if(!m)return'';
+  const half=/halben?\s+stunde/i.test(l)&&/^halb/i.test(m[1]);if(half)return'30 Min.';const v=val(m[1]);if(v==null)return'';const n=/^\d+\s*[-–]\s*\d+$/.test(m[1])?m[1]:String(v).replace('.',',');
+  return/^sek/i.test(m[2])?n+' Sek.':/^st/i.test(m[2])?Math.round(v*60)+' Min.':n+' Min.'}
+/* liefert je Schritt [{s:Einstellung, h:Hinweis, o:ohne Thermomix}] */
+function tm31(l,ing=''){
+  if(/\bstufe\s*\d|varoma|linkslauf|teigstufe/i.test(l))return[];
+  const t=l.toLowerCase(),out=[],T=tmTime(l),at=re=>{const m=t.match(re);return m?m.index:-1};
+  const add=(i,s,h='',o=false)=>out.push({i,s,h,o});
+  const meat=/hähnchen|huhn|pute|rind(?!erhack)|schwein|steak|schnitzel|filet|gulasch|speck|lachs|fisch|garnele|fleisch/.test(t.replace(/\S*hackfleisch\S*/g,'')),mince=/hack(fleisch|\b(?!en))|rinderhack|faschiert/.test(t);
+  if(/backofen|\bofen|überbacken|vorheizen|backblech|auflaufform|grillen/.test(t))return[{s:'Im Backofen',h:'',o:true}];
+  if(/(?:^|\s)(aus)?backen|goldbraun|frikadelle|knusprig/.test(t))return[{s:'In der Pfanne oder im Ofen',h:'',o:true}];
+  if(/ruhen|gehen lassen|kühl ?stellen|abkühlen|kaltstellen|marinieren/.test(t)&&!/koch|köch|rühr|knet/.test(t))return[];
+  const pasta=/(nudeln?|spaghetti|pasta|penne|tagliatelle|gnocchi)/.test(t);
+  if(pasta&&/koch|gar/.test(t))return[{s:'Im eigenen Topf',h:'So bleibt im Mixtopf Platz für die Soße.',o:true}];
+  let i;
+  /* Zerkleinern */
+  if((i=at(/schneid|schnitten|(?:^|\s)(klein|fein|grob)?(ge)?hack(en|t)\b|würfeln|zerkleiner|reiben|raspel|hobel/))>=0){
+    if(meat||mince)add(i,'Fleisch '+HAND+' schneiden','',true);
+    else if(/scheiben|streifen|ringe|spalten|halbier|vierteln/.test(t))add(i,'In Form schneiden: '+HAND,'',true);
+    else if(/parmesan|käse|gouda/.test(t))add(i,'10 Sek. / Stufe 8','In Stücken von etwa 3 cm einfüllen.');
+    else if(/nüsse|nuss|mandel|schoko/.test(t))add(i,'5 Sek. / Stufe 6');
+    else if(/petersilie|basilikum|kräuter|schnittlauch|dill|koriander|minze/.test(t)&&!/zwiebel|karotte|möhre/.test(t))add(i,'3 Sek. / Stufe 8','Mixtopf und Kräuter sollten trocken sein.');
+    else if(/knoblauch|ingwer/.test(t)&&!/zwiebel|karotte|möhre|gemüse/.test(t))add(i,'3 Sek. / Stufe 8','Mit dem Spatel nach unten schieben.');
+    else if(/tomate|paprika|zucchini|pilz|champignon/.test(t)&&!/zwiebel|karotte|möhre|gemüse/.test(t))add(i,'4 Sek. / Stufe 4','In groben Stücken einfüllen.');
+    else add(i,'5 Sek. / Stufe 5','In groben Stücken einfüllen, danach mit dem Spatel nach unten schieben.')}
+  /* Anbraten und Dünsten: 120 °C gibt es am TM31 nicht, dafür Varoma */
+  let hot=false;
+  if((i=at(/anbrat|anbrät|scharf brat|bräunen|dünst|anschwitz|glasig|anröst|schwitz/))>=0){hot=true;
+    if(mince)add(i,(T||'5 Min.')+' / Varoma / '+LL+' / Stufe 1','Hackfleisch vorher zerzupfen. Ohne Messbecher, dann verdampft mehr Flüssigkeit.');
+    else if(meat)add(i,'In der Pfanne anbraten','Fleischstücke bekommen im TM31 kaum Röstaromen.',true);
+    else add(i,(T||'3 Min.')+' / Varoma / Stufe 1',/öl|butter|fett/.test(t)?'':'Mit etwas Öl oder Butter.')}
+  else if(/(?:^|\s)braten/.test(t))return[{s:'In der Pfanne',h:'',o:true}];
+  /* Dämpfen, Kochen */
+  if((i=at(/dampfgar|dämpf/))>=0){hot=true;add(i,(T||'Zeit nach Rezept')+' / Varoma / Stufe 1','500 g Wasser in den Mixtopf, Gargut in den Varoma-Aufsatz.')}
+  else if((i=at(/aufkoch/))>=0&&!/köch/.test(t)){hot=true;add(i,(T||'5–8 Min.')+' / 100 °C / Stufe 1','Bis es kocht, je nach Menge länger.')}
+  else if((i=at(/köchel|simmer|einkoch|reduzier/))>=0){hot=true;add(i,(T||'Zeit nach Rezept')+' / 90 °C / '+LL+' / Stufe 1',/reduzier|einkoch/.test(t)?'Ohne Messbecher, Gareinsatz als Spritzschutz auf den Deckel stellen.':'')}
+  else if((i=at(/(?:^|\s)(weich|gar|mit|fertig)?(ge)?koch(en|t)\b|(?:^|\s)garen/))>=0){hot=true;add(i,(T||'Zeit nach Rezept')+' / 100 °C / '+LL+' / Stufe 1')}
+  /* Pürieren, Schlagen, Kneten, Schmelzen, Rühren */
+  if((i=at(/pürier|(?:^|\s)(auf)?mixen/))>=0)add(i,'30 Sek. / Stufe 3–6 langsam steigern','Heißes erst etwas abkühlen lassen. Messbecher aufsetzen, nie mit Turbo.');
+  if((i=at(/schlag/))>=0&&/sahne/.test(t))add(i,'Rühraufsatz / Stufe 3, auf Sicht','Topf und Sahne gut kühlen. Dabeibleiben, sonst wird es Butter.');
+  else if(i>=0&&/eiweiß|eischnee|steif/.test(t))add(i,'Rühraufsatz / 3–4 Min. / Stufe 3','Mixtopf muss fettfrei sein.');
+  else if(i>=0||(i=at(/verquirl/))>=0)add(i,'20 Sek. / Stufe 4');
+  if((i=at(/knet/))>=0)add(i,(/^\d+ Min/.test(T)&&parseInt(T)<=3?T:'2–3 Min.')+' / Teigstufe','Bei schwerem Teig höchstens etwa 500 g Mehl, Gerät nicht allein lassen.');
+  if((i=at(/schmelz|zerlass/))>=0&&!hot)add(i,/schoko|kuvertüre/.test(t)?'3 Min. / 50 °C / Stufe 2':'2 Min. / 60 °C / Stufe 1');
+  if(!hot&&!out.length&&(i=at(/unterheb/))>=0)add(i,'10 Sek. / '+LL+' / Stufe 2');
+  else if(!hot&&!out.length&&(i=at(/rühr|misch|vermeng/))>=0)add(i,/teig|mehl/.test(t)||/mehl/i.test(ing)&&/alles|zutaten|glatt/.test(t)?'30 Sek. / Stufe 4':'10 Sek. / '+LL+' / Stufe 2');
+  return out.sort((a,b)=>a.i-b.i)
+}
+/* grobe Menge im Mixtopf in g, ohne Nudeln (eigener Topf) */
+function tmFill(ing,f){let g=0;for(const l of ing.split('\n')){const p=parseIng(l),n=p.n.toLowerCase();if(p.a==null||/nudel|spaghetti|pasta|penne/.test(n))continue;
+    g+=f*p.a*({g:1,ml:1,kg:1000,l:1000,cl:10,EL:12,TL:5,Dose:400,Becher:200,Glas:200,Tasse:200,Flasche:700,Packung:250}[p.u]||(p.u?10:/zwiebel|karotte|möhre|tomate|paprika/.test(n)?100:/kartoffel|zucchini|apfel|äpfel|sellerie/.test(n)?150:/^ei/.test(n)?60:20))}
+  return g}
+let tmOn=false;try{tmOn=localStorage.getItem('rz-tm')=='1'}catch{}
+const tmLine=x=>x.s+(x.h?' ('+x.h+')':'');
 function plate(r){
   let h=7;for(const c of r.id||'x')h=(h*31+c.charCodeAt(0))>>>0;const rnd=()=>(h=(h*1103515245+12345)>>>0)/4294967296;
   let cs=[...new Set((r.ing||'').split('\n').map(l=>food(l)?.[1]).filter(Boolean))];if(!cs.length)cs=['#e2321b','#ffc21a','#4c9a2a'];
@@ -339,10 +397,12 @@ function draw(){
   shop()
 }
 function detail(){
-  const r=get(cur);if(!r){$('dT').textContent=ready?'Rezept nicht gefunden':'Lädt …';$('dIng').innerHTML=$('dSteps').innerHTML=$('dM').textContent='';return}
+  $('tmB').setAttribute('aria-pressed',tmOn);const r=get(cur);$('tmN').hidden=!tmOn||!r;
+  if(r&&tmOn){const g=tmFill(r.ing,por/(+r.po||4));$('tmN').innerHTML=(g>1800?`<b>Zu viel für einen Durchgang:</b> grob geschätzt ${(g/1000).toFixed(1).replace('.',',')} kg. In den TM31 passen beim Kochen etwa 1,8 Liter. Weniger Portionen wählen oder aufteilen.<br>`:'')+'Die Einstellungen sind Richtwerte. Heißes nur langsam hochdrehen und die Max-Markierung beachten.'}
+  if(!r){$('dT').textContent=ready?'Rezept nicht gefunden':'Lädt …';$('dIng').innerHTML=$('dSteps').innerHTML=$('dM').textContent='';return}
   const f=por/(+r.po||4);$('dT').textContent=r.t;$('dM').textContent=[r.mi?r.mi+' Minuten':'',r.tg.join(', ')].filter(Boolean).join(' · ');$('dP').innerHTML=plate(r);$('pn').textContent=por+(por==1?' Portion':' Portionen');
   $('dIng').innerHTML=r.ing.split('\n').filter(Boolean).map((l,i)=>{const p=parseIng(l);return`<li><label><input type="checkbox" data-i="${i}" ${off.has(i)?'':'checked'}><b>${esc(qty(p.a==null?null:p.a*f,p.u))}</b><span>${esc(p.n)}</span></label></li>`}).join('');
-  $('dSteps').innerHTML=r.st.split('\n').filter(Boolean).map(s=>`<li>${esc(s)}</li>`).join('')||'<p class="m">Noch keine Schritte eingetragen.</p>'
+  $('dSteps').innerHTML=r.st.split('\n').filter(Boolean).map(s=>`<li>${esc(s)}${tmOn?tm31(s,r.ing).map(x=>`<span class="tm${x.o?' o':''}">${esc(x.s)}</span>${x.h?`<span class="tmh">${esc(x.h)}</span>`:''}`).join(''):''}</li>`).join('')||'<p class="m">Noch keine Schritte eingetragen.</p>'
 }
 function addShop(list){
   const open=items().filter(s=>!s.done).map(s=>({...s})),ch=new Map();
@@ -425,9 +485,10 @@ $('q').oninput=draw;$('goData').onclick=()=>go('daten');
 $('pm').onclick=()=>{por=Math.max(1,por-1);detail()};$('pp').onclick=()=>{por=Math.min(99,por+1);detail()};
 $('dIng').onchange=e=>{const i=+e.target.dataset.i;e.target.checked?off.delete(i):off.add(i)};
 $('toShop').onclick=()=>{const r=get(cur);if(!r)return;const f=por/(+r.po||4),n=addShop(r.ing.split('\n').filter(Boolean).filter((_,i)=>!off.has(i)).map(parseIng).map(p=>({...p,a:p.a==null?null:p.a*f})));toast(n?n+(n==1?' Zutat':' Zutaten')+' auf dem Einkaufszettel.':'Keine Zutat ausgewählt.')};
+$('tmB').onclick=()=>{tmOn=!tmOn;try{localStorage.setItem('rz-tm',tmOn?'1':'0')}catch{}detail()};
 $('dEdit').onclick=()=>{const r=get(cur);if(!r)return;fill({editId:r.id,f:{t:r.t,po:r.po,mi2:r.mi||'',tg:r.tg.join(', '),ing:r.ing,st:r.st}});go('neu')};
 $('dDel').onclick=()=>{const r=get(cur);if(!r)return;go('rezepte');del(r.id);toast('„'+r.t+'“ gelöscht.',()=>put(r))};
-$('dCopy').onclick=()=>{const r=get(cur);if(r)copy(`${r.t} (${r.po} Portionen)\n\nZutaten\n${r.ing}\n\nZubereitung\n${r.st}`,'Rezept kopiert.')};
+$('dCopy').onclick=()=>{const r=get(cur);if(r)copy(`${r.t} (${r.po} Portionen)\n\nZutaten\n${r.ing}\n\nZubereitung${tmOn?' (Thermomix TM31)':''}\n${tmOn?r.st.split('\n').map(l=>[l,...tm31(l,r.ing).map(x=>'→ '+tmLine(x))].join('\n')).join('\n'):r.st}`,'Rezept kopiert.')};
 $('sf').onsubmit=e=>{e.preventDefault();addShop(splitIng($('sa').value).map(parseIng));$('sa').value=''};
 $('shop').onchange=e=>{const o=get(e.target.dataset.s);if(o)put({...o,done:e.target.checked})};
 $('sClr').onclick=()=>{const d=items().filter(s=>s.done);if(d.length){del(...d.map(s=>s.id));toast('Erledigte entfernt.',()=>put(...d))}else toast('Noch nichts abgehakt.')};
