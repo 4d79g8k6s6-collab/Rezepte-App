@@ -666,11 +666,11 @@ function detail(){
   if(r&&tmFor!=r.id){tmFor=r.id;tmOn=!r.pu&&(isTm(r)||tmPref)}
   for(const b of $('tmB').children)b.setAttribute('aria-pressed',(b.dataset.tm=='1')==tmOn);const V=r?version(r,tmOn):{};$('tmN').hidden=!r||!tmOn&&!V.auto;
   if(V.auto)$('tmN').textContent='Automatisch vom TM31-Rezept für Herd und Messer übertragen. Zeiten können abweichen, bitte nach Gefühl prüfen.';
-  if(r?.pu){$('tmN').hidden=por==1;$('tmN').textContent='Die Zeiten gelten für die einfache Menge. Bei mehr dauert es länger, und die Max-Markierung im Mixtopf darf nicht überschritten werden.'}
+  if(r?.pu){$('tmN').hidden=por==1;$('tmN').textContent='Die Zeiten gelten für die einfache Menge. Bei weniger geht es schneller, bei mehr dauert es länger, und die Max-Markierung im Mixtopf darf nicht überschritten werden.'}
   $('tmB').hidden=!!r?.pu;
   if(r&&tmOn&&!r.pu){const g=tmFill(r.ing,por/(+r.po||4));$('tmN').innerHTML=(g>1800?`<b>Zu viel für einen Durchgang:</b> grob geschätzt ${(g/1000).toFixed(1).replace('.',',')} kg. In den TM31 passen beim Kochen etwa 1,8 Liter. Weniger Portionen wählen oder aufteilen.<br>`:'')+(V.sug?'Zerkleinern, Schlagen und Kneten nach TM31-Handbuch, der Rest sind Richtwerte. Heißes nur langsam hochdrehen und die Max-Markierung beachten.':'');$('tmN').hidden=!$('tmN').textContent}
   if(!r){$('dT').textContent=ready?'Rezept nicht gefunden':'Lädt …';$('dIng').innerHTML=$('dSteps').innerHTML=$('dM').textContent='';return}
-  const f=por/(+r.po||4);$('dT').textContent=r.t;$('dM').textContent=[r.mi?r.mi+' Minuten':'',r.tg.join(', ')].filter(Boolean).join(' · ');$('dP').innerHTML=plate(r);gallery(r);$('pn').textContent=r.pu?por+'× Menge':por+(por==1?' Portion':' Portionen');
+  const f=por/(+r.po||4);$('dT').textContent=r.t;$('dM').textContent=[r.mi?r.mi+' Minuten':'',r.tg.join(', ')].filter(Boolean).join(' · ');$('dP').innerHTML=plate(r);gallery(r);$('pn').textContent=r.pu?num(por)+'× Menge':por+(por==1?' Portion':' Portionen');
   if(offFor!=r.id+r.ing){offFor=r.id+r.ing;off.clear();r.ing.split('\n').filter(Boolean).forEach((l,i)=>off.add(i))}buyText(r);
   $('dIng').innerHTML=r.ing.split('\n').filter(Boolean).map((l,i)=>{const p=parseIng(l),da=always(p.n);return`<li><label class="${da?'da':''}"><input type="checkbox" data-i="${i}" ${off.has(i)?'':'checked'}><b>${esc(amt(p,f))}</b><span>${esc(p.n)}${da?'<small>immer da</small>':''}${noQty(l)&&!da?'<small class="chk">Menge fehlt</small>':''}</span></label></li>`}).join('');
   const AM=amounts(r,V.st,f);
@@ -884,14 +884,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if('tag'in d){tag=tag==d.tag?'':d.tag;draw()}
   if(d.x){const o=get(d.x);del(d.x);toast(o.n+' entfernt.',()=>put(o))}});
 $('q').oninput=draw;$('goData').onclick=()=>go('daten');
-$('pm').onclick=()=>{por=Math.max(1,por-1);detail()};$('pp').onclick=()=>{por=Math.min(99,por+1);detail()};
+/* Basisrezepte in halben Schritten: ½, 1, 1½, 2 … */
+const half=()=>get(cur)?.pu?.5:1;$('pm').onclick=()=>{por=Math.max(half(),por-half());detail()};$('pp').onclick=()=>{por=Math.min(99,por+half());detail()};
 $('dIng').onchange=e=>{const i=+e.target.dataset.i;e.target.checked?off.delete(i):off.add(i);const r=get(cur);if(r)buyText(r)};
 $('selAll').onclick=()=>{const r=get(cur);if(!r)return;const L=r.ing.split('\n').filter(Boolean),none=off.size>=L.length;off.clear();L.forEach((l,i)=>(!none||always(parseIng(l).n))&&off.add(i));detail();if(none&&off.size>=L.length)toast('Davon habt ihr alles immer da.')};
 $('toShop').onclick=()=>{const r=get(cur);if(!r)return;const f=por/(+r.po||4),n=addShop(r.ing.split('\n').filter(Boolean).filter((_,i)=>!off.has(i)).map(parseIng).map(p=>({...p,a:p.a==null?null:p.a*f})));toast(n?n+(n==1?' Zutat':' Zutaten')+' auf dem Einkaufszettel.':'Keine Zutat ausgewählt.');if(n){offFor='';detail()}};
 $('tmB').onclick=e=>{const b=e.target.closest('[data-tm]');if(!b)return;tmOn=b.dataset.tm=='1';const r=get(cur);if(r&&!isTm(r)){tmPref=tmOn;try{localStorage.setItem('rz-tm',tmOn?'1':'0')}catch{}}detail()};
 $('dEdit').onclick=()=>{const r=get(cur);if(!r)return;fill({editId:r.id,f:{t:r.t,po:r.po,mi2:r.mi||'',tg:r.tg.join(', '),ing:r.ing,st:r.st,tms:r.tms||''}});go('neu')};
 $('dDel').onclick=()=>{const r=get(cur);if(!r)return;go('rezepte');del(r.id);toast('„'+r.t+'“ gelöscht.',()=>put(r))};
-$('dCopy').onclick=()=>{const r=get(cur);if(!r)return;const V=version(r,tmOn),fq=por/(+r.po||4),A=amounts(r,V.st,fq);V.st=V.st.split('\n').filter(Boolean).map((l,i)=>l+(A[i].length?' ['+amLine(A[i],l)+']':'')).join('\n');copy(`${r.t} (${r.pu?por+'× Menge':por+' Portionen'})\n\nZutaten\n${r.ing.split('\n').filter(Boolean).map(l=>{const p=parseIng(l);return p.a==null?l:amt(p,fq)+' '+p.n}).join('\n')}\n\nZubereitung${tmOn&&!r.pu?' (Thermomix TM31)':''}\n${V.sug?V.st.split('\n').map(l=>[l,...tm31(l,r.ing,por/(+r.po||4)).map(x=>'→ '+tmLine(x))].join('\n')).join('\n'):V.st}`,'Rezept kopiert.')};
+$('dCopy').onclick=()=>{const r=get(cur);if(!r)return;const V=version(r,tmOn),fq=por/(+r.po||4),A=amounts(r,V.st,fq);V.st=V.st.split('\n').filter(Boolean).map((l,i)=>l+(A[i].length?' ['+amLine(A[i],l)+']':'')).join('\n');copy(`${r.t} (${r.pu?num(por)+'× Menge':por+' Portionen'})\n\nZutaten\n${r.ing.split('\n').filter(Boolean).map(l=>{const p=parseIng(l);return p.a==null?l:amt(p,fq)+' '+p.n}).join('\n')}\n\nZubereitung${tmOn&&!r.pu?' (Thermomix TM31)':''}\n${V.sug?V.st.split('\n').map(l=>[l,...tm31(l,r.ing,por/(+r.po||4)).map(x=>'→ '+tmLine(x))].join('\n')).join('\n'):V.st}`,'Rezept kopiert.')};
 $('sf').onsubmit=e=>{e.preventDefault();addShop(splitIng($('sa').value).map(parseIng));$('sa').value=''};
 $('shop').onchange=e=>{const o=get(e.target.dataset.s);if(o)put({...o,done:e.target.checked})};
 $('sClr').onclick=()=>{const d=items().filter(s=>s.done);if(d.length){del(...d.map(s=>s.id));toast('Erledigte entfernt.',()=>put(...d))}else toast('Noch nichts abgehakt.')};
